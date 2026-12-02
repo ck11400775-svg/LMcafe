@@ -1,0 +1,2956 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>LMcafe</title>
+
+<style id="visualSystemStyles">
+:root{
+  --v5-paper:#ead9b8;--v5-paper-light:#f5e9d0;--v5-paper-deep:#d5bd94;
+  --v5-ink:#382719;--v5-muted:#78634a;--v5-line:#9a7950;
+  --v5-wood:#563821;--v5-wood-light:#805b37;--v5-gold:#b28a4e;
+  --v5-shadow:rgba(54,34,17,.24);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 0%,#f1e4c8 0%,#d9c39c 68%,#c6aa7d 100%);color:var(--v5-ink);font-family:Georgia,"Noto Serif TC","PMingLiU",serif;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+header,main{width:min(1180px,calc(100% - 28px));margin-inline:auto}
+header{position:relative;padding:18px 22px 14px;border:2px solid var(--v5-line);outline:1px solid #f8edda;outline-offset:-6px;background:linear-gradient(135deg,#f4e8ce,#dfc79e);box-shadow:0 5px 18px var(--v5-shadow)}
+header:before,header:after{content:"❧";position:absolute;color:var(--v5-gold);font-size:23px}
+header:before{left:10px;top:4px}header:after{right:10px;top:4px;transform:scaleX(-1)}
+h1,h2,h3{font-family:Georgia,"Noto Serif TC",serif;color:var(--v5-wood);letter-spacing:.035em}
+h1{font-size:clamp(23px,4vw,34px);margin:3px 0}
+main{padding:16px 0 34px}
+.panel,.stat,.tile,.customer-card,.notice-item,.feature-stat,.device-section,.device-row,.inventory-card,.shop-product,.shop-category,.main-entry{
+  min-width:0;background:linear-gradient(145deg,var(--v5-paper-light),var(--v5-paper));
+  color:var(--v5-ink);border:1px solid var(--v5-line);border-radius:3px;
+  box-shadow:inset 0 0 0 2px rgba(255,248,226,.55),0 3px 9px var(--v5-shadow)
+}
+.panel,.stat{padding:13px}
+button,input,select,textarea{border:1px solid var(--v5-line);border-radius:3px;background:linear-gradient(#fff4dd,#e2cba4);padding:9px 12px;box-shadow:inset 0 1px #fff8e8,0 2px 3px #4d32151a}
+button{font-weight:700;color:var(--v5-wood)}
+button.primary,.primary{background:linear-gradient(#805735,#4f321e);color:#fff1d4;border-color:#3c2617}
+button.secondary,.secondary{background:linear-gradient(#f5e6c8,#d9c19a)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #bd914e;outline-offset:2px}
+button:hover:not(:disabled){filter:brightness(1.04)}
+button:disabled{opacity:.55}
+dialog{max-width:min(940px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;color:var(--v5-ink);background:var(--v5-paper-light);border:3px double var(--v5-wood-light);border-radius:4px;box-shadow:0 18px 55px #2e1c0db3}
+dialog::backdrop{background:rgba(39,25,13,.68)}
+:is(.management-shell,.feature-shell,.achievement-shell,.result-shell){padding:clamp(14px,3vw,26px);background:repeating-linear-gradient(0deg,rgba(122,91,49,.025) 0 1px,transparent 1px 4px),linear-gradient(135deg,#f6ebd4,#e5d1ad);color:var(--v5-ink)}
+:is(.management-topbar,.feature-head,.achievement-top,.result-heading){display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:2px solid var(--v5-line)}
+:is(.management-topbar h2,.feature-head h2,.achievement-top h2,.result-heading h2){margin:0;color:var(--v5-wood);font-size:clamp(20px,3vw,28px)}
+:is(.management-intro,.muted,.result-subtitle){color:var(--v5-muted)}
+:is(.management-back,.achievement-close){background:linear-gradient(#f4e6c9,#d8bf96);border:1px solid var(--v5-line);color:var(--v5-wood)}
+:is(.management-dialog,.feature-dialog,.achievement-dialog,.result-dialog){border-color:var(--v5-wood-light);border-radius:4px;box-shadow:0 18px 55px var(--v5-shadow)}
+.stats{gap:8px}
+.progress{background:#cbb58f;border:1px solid var(--v5-line);height:8px;overflow:hidden}
+.progress div{background:linear-gradient(90deg,#9a6b32,#c59c56)}
+.rule,.item{border-color:#b79a6d}
+.main-entry-grid,.shop-category-grid,.inventory-grid,.feature-stat-grid{gap:9px}
+.main-entry,.shop-category{text-align:left}
+.main-entry .entry-symbol,.shop-category span{color:#8c6638}
+.customer-card,.notice-item,.inventory-card,.feature-stat,.device-section,.device-row,.shop-product{background:linear-gradient(145deg,#f7edd9,#e4cfaa)}
+.console{background:#38291e;color:#f6e8cd;border:1px solid #9a7950}
+.hidden{display:none!important}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){header,main{width:min(100% - 18px,1180px)}header{padding:16px 14px 12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}dialog{max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px)}}
+@media(max-width:390px){.grid3{grid-template-columns:1fr}.row.stack{align-items:stretch;flex-direction:column}.row.stack button{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
+
+/* Visual 5.0 shared page frame and reusable content components */
+body.screen-l0 .top-status-bar,body.screen-l0 main{display:none}
+body:not(.screen-l0) .l0-menu{display:none}
+.l0-menu{min-height:100dvh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at center,#f4e7ca,#c9ac7e)}
+.l0-menu-frame{width:min(520px,100%);padding:clamp(24px,6vw,48px);text-align:center;border:5px double var(--v5-wood-light);outline:1px solid #f9edd4;outline-offset:-12px;background:repeating-linear-gradient(0deg,rgba(108,76,38,.035) 0 1px,transparent 1px 5px),linear-gradient(145deg,#f5e8ce,#ddc49a);box-shadow:0 16px 44px var(--v5-shadow)}
+.l0-brand{margin-bottom:30px}.l0-brand h1{font-size:clamp(34px,8vw,52px);letter-spacing:.12em}.l0-brand-line{display:block;width:64%;height:2px;margin:12px auto;background:linear-gradient(90deg,transparent,var(--v5-gold),transparent)}
+.l0-start-button{width:100%;min-height:58px;font-size:20px;letter-spacing:.08em}
+.l0-menu-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.top-status-bar{position:fixed;z-index:100;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:clamp(7px,1.4vw,18px);min-height:62px;padding:8px clamp(10px,2vw,24px);border-bottom:3px double var(--v5-wood-light);background:linear-gradient(90deg,#e6d2aa,#f4e7ca 48%,#e0c89f);box-shadow:0 4px 14px var(--v5-shadow)}
+.status-currencies,.status-group{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap}
+.status-group{padding-inline:9px;border-left:1px solid #a88a60}
+.status-value,.status-lv,.currency-item strong{font-variant-numeric:tabular-nums;color:var(--v5-wood)}
+.status-progress{width:clamp(42px,7vw,92px);margin:0}
+.currency-icon{font-size:17px;color:#9a713d}
+.currency-divider{height:24px;border-left:1px solid var(--v5-line)}
+#togglePause{flex:0 0 38px;width:38px;height:38px;padding:0;border-radius:50%;font-weight:900}
+#pauseNoticeText{position:absolute;right:10px;top:calc(100% + 6px);max-width:min(320px,80vw);padding:6px 10px;border:1px solid var(--v5-line);background:var(--v5-paper-light);box-shadow:0 3px 10px var(--v5-shadow);font-size:12px}
+main{padding-top:78px}
+.date-weather-overview{margin-bottom:12px}
+.date-weather-overview .stat{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.main-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.main-entry{min-height:86px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:12px}
+.main-entry .entry-symbol{font-size:22px}
+.main-entry strong{font-size:16px}
+.v5-menu-shell{min-width:0}
+.v5-menu-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:2px solid var(--v5-line)}
+.v5-menu-content{min-width:0;max-height:calc(100dvh - 150px);overflow:auto;overscroll-behavior:contain;padding:12px 2px 4px}
+:is(.management-shell,.feature-shell,.achievement-shell,.result-shell){min-width:0}
+:is(.management-dialog,.feature-dialog,.achievement-dialog,.result-dialog,.inventory-dialog){width:min(920px,calc(100vw - 24px))}
+:is(.management-shell,.feature-shell,.achievement-shell,.result-shell) :is(.panel,.tile,.feature-stat,.inventory-card,.device-section,.device-row,.notice-item,.customer-card,.shop-product,.shop-category){border:1px solid var(--v5-line);border-radius:3px}
+:is(.shop-category-grid,.inventory-grid,.feature-stat-grid,.grid2,.grid3){min-width:0}
+.shop-category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+.shop-product-list{display:grid;gap:9px}
+.shop-product{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px}
+.shop-product>div{min-width:0;overflow-wrap:anywhere}
+.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+.inventory-card{min-width:0;padding:12px;overflow-wrap:anywhere}
+.inventory-card strong{font-size:clamp(17px,2.5vw,22px)}
+.feature-page{min-width:0;margin-top:14px}
+.feature-page>.panel{min-width:0}
+.production-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.production-tabs button{flex:1 1 90px}
+.customer-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px;margin-top:9px}
+.customer-description{min-width:0;display:grid;gap:4px}
+.customer-action-button{max-width:100%;overflow-wrap:anywhere}
+.customer-status,.pill{display:inline-flex;align-items:center;padding:3px 8px;border:1px solid var(--v5-line);background:#e4d0a9;color:var(--v5-wood);font-size:12px}
+.notice-list{display:grid;gap:8px}
+.notice-item{padding:12px}
+.notice-item p{margin:4px 0 0;overflow-wrap:anywhere}
+.achievement-layout{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.2fr);gap:12px;margin-top:14px}
+.achievement-categories,.achievement-list{display:grid;align-content:start;gap:7px}
+.achievement-categories button,.achievement-card{display:flex;align-items:center;gap:9px;text-align:left;min-height:44px}
+.achievement-card{width:100%;justify-content:flex-start;padding:10px}
+.achievement-card>span:nth-child(2){display:grid;min-width:0;flex:1}
+.achievement-card small{font-size:12px;color:var(--v5-muted)}
+.achievement-card.completed,.achievement-categories button.active{background:#d9c194;border-color:var(--v5-wood)}
+.achievement-overview{display:grid;grid-template-columns:auto auto minmax(90px,1fr);gap:16px;align-items:center;padding:12px 0}
+.achievement-overview strong{font-size:20px}
+.achievement-detail{padding:14px;border:1px solid var(--v5-line);background:#f1e2c3}
+.achievement-progress{height:8px;background:#d0b88d;border:1px solid var(--v5-line);overflow:hidden}
+.achievement-progress div{height:100%;background:#9a713d}
+.bean-grade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.bean-grade-card{position:relative;display:grid;place-items:center;gap:8px;min-width:0;min-height:150px;padding:14px;border:2px solid var(--v5-wood-light);background:linear-gradient(145deg,#f8edd5,#ddc49a);color:var(--v5-wood);box-shadow:inset 0 0 0 3px #fff6e2,0 3px 9px var(--v5-shadow);overflow:hidden}
+.bean-card-bean{width:76px;height:76px;display:grid;place-items:center;color:#80552e}
+.bean-card-bean svg,.coffee-bean-art{width:100%;height:100%;fill:currentColor}
+.bean-card-name{font-weight:900;font-size:20px;letter-spacing:.08em}
+.shop-bean-list{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 12px;scroll-snap-type:x proximity}
+.shop-bean-item{display:flex;flex:0 0 148px;min-width:0;flex-direction:column;gap:8px;scroll-snap-align:start}
+.shop-bean-item .bean-grade-card{width:100%}
+.shop-bean-info{display:grid;gap:3px;text-align:center;font-size:12px}
+.bean-scan-stage{position:relative;display:grid;place-items:center;min-height:220px;padding:20px;border:1px dashed var(--v5-line);background:#e6d3ad;overflow:hidden}
+.bean-scan-card{position:relative;display:grid;place-items:center;gap:10px;min-height:150px;min-width:150px}
+.scan-bean-symbol{width:94px;height:94px;display:grid;place-items:center;color:#80552e}
+.scan-line{position:absolute;left:0;right:0;top:8%;height:2px;background:#a97c3e;opacity:0}
+.is-scanning .scan-line{opacity:1;animation:beanScanPass 1.4s linear infinite}
+@keyframes beanScanPass{from{top:8%}to{top:92%}}
+.scan-status{font-size:11px;letter-spacing:.12em;color:var(--v5-muted)}
+.scan-grade{font-size:24px;color:var(--v5-wood)}
+.custom-production-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.custom-production-panel{min-width:0;padding:12px;border:1px solid var(--v5-line);background:#f1e2c3}
+.custom-production-preview{display:grid;place-items:center;min-height:180px;border:1px dashed var(--v5-line);background:#e8d6b5}
+.custom-cup-section{display:flex;flex-direction:column;justify-content:flex-end;width:92px;height:150px;overflow:hidden;border:3px solid #987349;border-top-width:6px;border-radius:4px 4px 18px 18px;background:#f7e9ce}
+.custom-cup-layer{width:100%;min-height:22px;border-top:1px solid #7d5834}
+.custom-ingredient-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.custom-ingredient-option[aria-pressed=true]{background:#c9a879;border-color:var(--v5-wood)}
+.computer-case-2d,.computer-case-visual,.computer-board,.computer-detail-grid{border:1px solid var(--v5-line);background:#e8d5b1;color:var(--v5-wood)}
+.computer-case-front{min-height:180px}
+.computer-slot{border:1px solid var(--v5-line);background:#d5bd94;color:var(--v5-wood)}
+.device-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px}
+.v5-maxed{background:linear-gradient(135deg,#f7e8ad,#d3b16b)!important;border:2px solid #9a713d!important;color:#4d321c!important;box-shadow:inset 0 0 0 2px #fff2c7!important}
+.material-shortage{border-color:#9b4733!important;background:#efd2bd!important;color:#682f22!important}
+#productionTakeoutView .panel>.rule,#productionTakeoutView .panel>#pricePanel{margin-top:12px}
+@media(max-width:620px){
+ .top-status-bar{gap:4px;min-height:56px;padding:6px}
+ .status-group{gap:4px;padding-inline:4px}
+ .status-value,.status-lv,.currency-item strong{font-size:12px}
+ .status-progress{width:36px}
+ main{padding-top:68px}
+ .date-weather-overview .stat{grid-template-columns:1fr;gap:2px}
+ .achievement-layout,.custom-production-layout{grid-template-columns:1fr}
+ .achievement-overview{gap:8px}
+ .customer-card{align-items:stretch}
+ .customer-action-button{width:100%}
+ .shop-product{align-items:flex-start}
+ .shop-product button{flex:0 0 auto}
+}
+@media(max-width:390px){
+ .top-status-bar{flex-wrap:wrap;justify-content:center}
+ .top-status-bar{min-height:82px}
+ main{padding-top:94px}
+ .status-group{border-left:0}
+ .l0-menu-actions{grid-template-columns:1fr}
+ .inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+:root{--v5-status-height:62px}
+.top-status-bar{min-height:var(--v5-status-height)}
+dialog{position:fixed;top:calc(var(--v5-status-height) + 8px);left:50%;right:auto;bottom:auto;transform:translateX(-50%);margin:0;max-height:calc(100dvh - var(--v5-status-height) - 18px)}
+dialog::backdrop{background:linear-gradient(to bottom,transparent 0 var(--v5-status-height),rgba(39,25,13,.68) var(--v5-status-height) 100%)}
+.opening-discount-dialog{padding:clamp(16px,3vw,26px)}
+.opening-discount-dialog h2{margin:0 0 8px;padding-bottom:10px;border-bottom:2px solid var(--v5-line)}
+.opening-discount-dialog p{color:var(--v5-muted)}
+.opening-discount-dialog .choices{display:grid;gap:9px}
+.opening-discount-dialog .choices button{width:100%;text-align:left}
+.opening-discount-dialog .choices span{display:block;margin-top:4px;font-size:12px;color:var(--v5-muted)}
+@media(max-width:620px){:root{--v5-status-height:56px}}
+@media(max-width:390px){:root{--v5-status-height:82px}}
+
+dialog{width:min(920px,calc(100vw - 24px))}
+@media(max-width:390px){:root{--v5-status-height:104px}.top-status-bar{min-height:var(--v5-status-height)}}
+
+.v5-menu-shell{display:flex;flex-direction:column;min-width:0}
+.v5-menu-content{min-width:0;max-height:calc(100dvh - var(--v5-status-height) - 118px);overflow:auto;overscroll-behavior:contain;padding:12px 2px 4px}
+@media(max-width:390px){.v5-menu-content{max-height:calc(100dvh - var(--v5-status-height) - 118px)}}
+
+.row{flex-wrap:wrap;min-width:0}
+.row>*{min-width:0;max-width:100%}
+button,input,select,textarea{max-width:100%;min-width:0;overflow-wrap:anywhere}
+button.button-feedback{outline:2px solid var(--v5-gold);outline-offset:1px;filter:brightness(1.03)}
+.shop-product,.device-row,.customer-card{flex-wrap:wrap}
+:is(.panel,.tile,.feature-stat,.device-section,.device-row,.customer-card,.notice-item,.inventory-card,.shop-product,.shop-category){overflow-wrap:anywhere}
+#pauseNoticeText{z-index:2;max-width:min(300px,calc(100vw - 24px));white-space:normal}
+
+.computer-case-layout{display:grid;grid-template-columns:minmax(145px,.7fr) minmax(0,1.3fr);gap:12px;align-items:start}
+.computer-case-2d,.computer-case-visual{padding:12px;border:1px solid var(--v5-line);background:linear-gradient(145deg,#f4e7cb,#dfc79e)}
+.computer-case-front{display:grid;place-items:center;min-height:190px;border:3px double var(--v5-wood-light);background:#d8c098}
+.computer-case-data{display:grid;gap:8px;min-width:0}
+.computer-case-drive,.computer-case-power,.computer-case-spec{padding:9px;border:1px solid var(--v5-line);background:#f1e2c3}
+.computer-case-indicator{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8b6b3f;border:1px solid #5d4328}
+.computer-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}
+.computer-slot{display:grid;place-items:center;min-height:54px;padding:8px;text-align:center}
+.visual-computer-board-heading,.visual-computer-detail-heading{padding:8px 0;border-bottom:2px solid var(--v5-line);color:var(--v5-wood)}
+.loan-controls{display:grid;gap:10px}
+.loan-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+.loan-controls .tile{padding:11px}
+.loan-controls label{display:block;color:var(--v5-wood);font-weight:700}
+.loan-controls input[type=range]{accent-color:#9a713d}
+.loan-date-panel{padding:12px;border:1px solid var(--v5-line);background:#f1e2c3}
+.achievement-list-panel,.achievement-detail{min-width:0;padding:12px;border:1px solid var(--v5-line);background:#f1e2c3}
+.achievement-list-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.achievement-icon,.achievement-detail-icon{color:#8d6638;font-size:22px}
+.detail-status{display:inline-block;padding:3px 8px;border:1px solid var(--v5-line);background:#e5d2ad}
+.detail-status.completed{background:#d8c092}
+.detail-progress{margin:10px 0}
+@media(max-width:620px){.computer-case-layout{grid-template-columns:1fr}.computer-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body class="screen-l0">
+
+<div id="visual-root">
+<section id="l0Menu" class="l0-menu" aria-label="主選單">
+  <div class="l0-menu-frame">
+    <div class="l0-brand"><h1 data-display-text="T16"></h1><span class="l0-brand-line"></span></div>
+    <button class="l0-start-button" id="startGame" type="button" data-display-text="T463"></button>
+    <div class="l0-menu-actions">
+      <button class="l0-menu-button" id="openSave" type="button" data-display-text="T44"></button>
+      <button class="l0-menu-button" id="openSound" type="button" data-display-text="T46"></button>
+    </div>
+  </div>
+</section>
+<div class="top-status-bar" data-display-attr-aria-label="A0">
+<div class="status-currencies" data-display-attr-aria-label="A1">
+<div class="currency-item"><span aria-hidden="true" class="currency-icon silver"><span data-display-text="T1"></span></span><strong id="moneyTop" data-display-text="T2"></strong></div>
+<span aria-hidden="true" class="currency-divider"></span>
+<div class="currency-item"><span aria-hidden="true" class="currency-icon gold"><span data-display-text="T3"></span></span><strong id="glTop" data-display-text="T4"></strong></div>
+</div>
+<div class="status-group status-energy" data-display-attr-aria-label="A2">
+<span aria-hidden="true" class="status-heart"><span data-display-text="T5"></span></span>
+<div class="progress status-progress"><div id="topEnergyBar"></div></div>
+<strong class="status-value"><span id="energy" data-display-text="T6"></span><span data-display-text="T7"></span><span id="maxEnergy" data-display-text="T8"></span></strong>
+</div>
+<div class="status-group status-level" data-display-attr-aria-label="A3">
+<strong class="status-lv"><span data-display-text="T9"></span><span id="level" data-display-text="T10"></span></strong>
+<div class="progress status-progress"><div id="topEpBar"></div></div>
+<strong class="status-value"><span id="epProgressText" data-display-text="T11"></span></strong>
+</div>
+<div class="status-group status-reputation" data-display-attr-aria-label="A4">
+<strong id="longRep" data-display-text="T12"></strong><span aria-hidden="true"><span data-display-text="T13"></span></span><strong id="shortRep" data-display-text="T14"></strong>
+</div>
+<button id="togglePause" type="button" aria-label="切換遊戲暫停狀態" aria-pressed="true"></button><span id="pauseNoticeText" aria-live="polite" hidden></span>
+</div>
+<main>
+<section class="stats date-weather-overview"><div class="stat"><small><span data-display-text="T24"></span></small><strong data-display-text="T25" id="dateText"></strong><small data-display-text="T26" id="weatherText"></small></div></section>
+<section class="panel" id="mainMenuPanel"><div class="main-entry-grid">
+<button class="main-entry" id="openProduction" type="button"><span class="entry-symbol"><span data-display-text="T27"></span></span><strong><span data-display-text="T28"></span></strong></button>
+<button class="main-entry" id="openPower" type="button"><span class="entry-symbol"><span data-display-text="T29"></span></span><strong><span data-display-text="T30"></span></strong></button>
+<button class="main-entry" id="openShop" type="button"><span class="entry-symbol"><span data-display-text="T31"></span></span><strong><span data-display-text="T32"></span></strong></button>
+<button class="main-entry" id="openInventory" type="button"><span class="entry-symbol"><span data-display-text="T33"></span></span><strong><span data-display-text="T34"></span></strong></button>
+<button class="main-entry" id="openNotices" type="button"><span class="entry-symbol"><span data-display-text="T35"></span></span><strong><span data-display-text="T36"></span></strong></button>
+<button class="main-entry" id="openAchievements" type="button"><span class="entry-symbol"><span data-display-text="T37"></span></span><strong><span data-display-text="T38"></span></strong></button>
+<button class="main-entry" id="openGachaMenu" type="button"><span class="entry-symbol"><span data-display-text="T39"></span></span><strong><span data-display-text="T40"></span></strong></button>
+<button class="main-entry" id="openLoanInfo" type="button"><span class="entry-symbol"><span data-display-text="T41"></span></span><strong><span data-display-text="T42"></span></strong></button>
+</div><div class="row stack visual-main-menu-row"><button class="secondary" data-display-text="T43" id="openSettlement"></button><button class="secondary" id="returnL0" type="button" data-display-text="T464"></button></div></section><section class="panel"><div class="row"><h2 class="visual-console-heading"><span data-display-text="T129"></span></h2><div class="row"><button class="secondary" data-display-text="T130" id="toggleConsole" type="button"></button></div></div><div class="console hidden visual-console-panel" id="consolePanel"><input data-display-attr-placeholder="A9" id="consoleInput"/><div class="muted visual-console-output" data-display-text="T131" id="consoleOutput"></div></div></section></main>
+<dialog class="achievement-dialog" id="achievementDialog">
+<div class="achievement-shell v5-menu-shell">
+<div class="achievement-top v5-menu-header">
+<div><h2><span data-display-text="T132"></span></h2></div>
+<div class="nav-actions"><button class="management-back" data-interface-back="achievementDialog" type="button" title="回上一頁" aria-label="回上一頁"><span data-display-text="T148"></span></button><button class="management-back" data-interface-home="achievementDialog" type="button" title="回主畫面" aria-label="回主畫面"><span data-display-text="T149"></span></button><button class="achievement-close" data-display-attr-aria-label="A10" id="closeAchievements" type="button" data-display-text="T133"></button></div>
+</div><div class="v5-menu-content">
+<div class="achievement-overview">
+<div><strong id="achievementCount" data-display-text="T134"></strong></div>
+<div><strong id="achievementPercent" data-display-text="T135"></strong></div>
+<div class="progress achievement-progress"><div id="achievementProgressBar"></div></div>
+</div>
+<div class="achievement-layout">
+<nav class="achievement-categories" data-display-attr-aria-label="A11">
+<button class="active" data-achievement-category="all" type="button"><span data-display-text="T136"></span><span data-display-text="T137"></span></button>
+<button data-achievement-category="wealth" type="button"><span data-display-text="T138"></span><span data-display-text="T139"></span></button>
+<button data-achievement-category="reputation" type="button"><span data-display-text="T140"></span><span data-display-text="T141"></span></button>
+<button data-achievement-category="level" type="button"><span data-display-text="T142"></span><span data-display-text="T143"></span></button>
+</nav>
+<section class="achievement-list-panel">
+<div class="achievement-list-heading"><strong id="achievementListTitle" data-display-text="T144"></strong><span id="achievementListCount"></span></div>
+<div class="achievement-list" id="achievementList"></div>
+</section>
+<aside class="achievement-detail" id="achievementDetail">
+<div class="achievement-detail-icon"><span data-display-text="T145"></span></div>
+<h3><span data-display-text="T146"></span></h3>
+</aside>
+</div>
+</div></div>
+</dialog>
+<dialog class="management-dialog" id="settlementDialog"><div class="management-shell v5-menu-shell"><div class="management-topbar v5-menu-header"><h2><span data-display-text="T147"></span></h2><div class="nav-actions"><button class="management-back" data-interface-back="settlementDialog" type="button" title="回上一頁" aria-label="回上一頁"><span data-display-text="T148"></span></button><button class="management-back" data-interface-home="settlementDialog" type="button" title="回主畫面" aria-label="回主畫面"><span data-display-text="T149"></span></button></div></div><div class="v5-menu-content"><div id="settlementHost"><section class="panel"><h2><span data-display-text="T112"></span></h2><div class="tile visual-settlement-status"><strong><span data-display-text="T113"></span></strong></div><div class="grid3"><div class="tile"><small><span data-display-text="T114"></span></small><strong><span id="income" data-display-text="T115"></span><span data-display-text="T116"></span></strong></div><div class="tile"><small><span data-display-text="T117"></span></small><strong><span id="spend" data-display-text="T118"></span><span data-display-text="T119"></span></strong></div><div class="tile"><small><span data-display-text="T120"></span></small><strong><span id="net" data-display-text="T121"></span><span data-display-text="T122"></span></strong></div></div><div class="rule"></div><button class="primary full" id="nextDay" data-display-text="T123"></button></section></div></div></div></dialog>
+<dialog class="management-dialog" id="loanDialog"><div class="management-shell v5-menu-shell"><div class="management-topbar v5-menu-header"><h2><span data-display-text="T150"></span></h2><div class="nav-actions"><button class="management-back" data-interface-back="loanDialog" type="button" title="回上一頁" aria-label="回上一頁"><span data-display-text="T151"></span></button><button class="management-back" data-interface-home="loanDialog" type="button" title="回主畫面" aria-label="回主畫面"><span data-display-text="T152"></span></button></div></div><div class="v5-menu-content"><div id="loanHost"><section class="panel loan-date-panel"><h3><span data-display-text="T108"></span></h3><div class="tile"><small><span data-display-text="T109"></span></small><strong><span data-display-text="T110"></span><span id="loanDue" data-display-text="T111"></span></strong></div></section>
+<section class="panel loan-controls">
+<h2><span data-display-text="T429"></span></h2>
+<div class="grid2 loan-stat-grid">
+<div class="tile"><small><span data-display-text="T430"></span></small><strong id="loanMaxLimit">10,000 LT</strong></div>
+<div class="tile"><small><span data-display-text="T431"></span></small><strong id="loanBalanceValue">0 LT</strong></div>
+<div class="tile"><small><span data-display-text="T432"></span></small><strong id="loanAvailable">10,000 LT</strong></div>
+<div class="tile"><small><span data-display-text="T433"></span></small><strong><span data-display-text="T434"></span></strong></div>
+</div>
+<div class="rule"></div>
+<div class="item">
+<label for="loanAmountInput"><span data-display-text="T435"></span></label>
+<input id="loanAmountInput" class="loan-amount-input" type="number" min="1" step="1" value="" data-display-attr-placeholder="A16" inputmode="numeric">
+<div class="muted" id="loanAmountHint" data-display-text="T436"></div>
+<button class="primary full loan-apply-button" id="applyLoanButton" type="button" data-display-text="T437"></button>
+</div>
+<div class="item">
+<div class="row"><label for="loanRateInput"><span data-display-text="T438"></span></label><strong><span id="loanRateValue">1.5</span>%</strong></div>
+<input id="loanRateInput" class="loan-rate-input" type="range" min="1.5" max="12.5" step="any" value="1.5">
+<div class="row muted"><span data-display-text="T439"></span><span data-display-text="T440"></span></div>
+<div class="muted"><span data-display-text="T441"></span></div>
+</div>
+<div class="tile"><small><span data-display-text="T442"></span></small><strong id="loanNextPayment" data-display-text="T443"></strong><div class="muted" id="loanNextPaymentHint" data-display-text="T444"></div></div>
+</section></div></div></div></dialog>
+<dialog class="management-dialog" id="soundDialog"><div class="management-shell v5-menu-shell"><div class="management-topbar v5-menu-header"><h2><span data-display-text="T156"></span></h2><div class="nav-actions"><button class="management-back" data-interface-close="soundDialog" type="button" aria-label="關閉" data-display-text="T465"></button><button class="management-back" data-interface-back="soundDialog" type="button" title="回上一頁" aria-label="回上一頁"><span data-display-text="T157"></span></button><button class="management-back" data-interface-home="soundDialog" type="button" title="回主畫面" aria-label="回主畫面"><span data-display-text="T158"></span></button></div></div><div class="v5-menu-content"><div id="soundHost"><section class="panel" data-display-attr-aria-label="A7" id="audioPanel"><div class="row stack"><div><h2 class="visual-audio-heading"><span data-display-text="T18"></span></h2></div><button class="secondary" id="audioMute" data-display-text="T19"></button></div><div class="grid2 visual-audio-controls"><label><span data-display-text="T20"></span><span id="musicVolumeText" data-display-text="T21"></span><input id="musicVolume" max="100" min="0" type="range" value="28"/></label><label><span data-display-text="T22"></span><span id="sfxVolumeText" data-display-text="T23"></span><input id="sfxVolume" max="100" min="0" type="range" value="45"/></label></div></section></div></div></div></dialog>
+<dialog aria-labelledby="shopDialogTitle" class="management-dialog" id="shopDialog">
+<div class="management-shell v5-menu-shell">
+<div class="management-topbar v5-menu-header"><div><h2 id="shopDialogTitle" data-display-text="T160"></h2></div><div class="nav-actions"><button class="management-back" data-interface-home="shopDialog" type="button" data-display-text="T161" title="回主畫面" aria-label="回主畫面"></button><button class="management-back" data-interface-back="shopDialog" type="button" data-display-text="T162" title="回上一頁" aria-label="回上一頁"></button></div></div><div class="v5-menu-content">
+<div id="shopCategoryView">
+<div class="shop-category-grid">
+<button class="shop-category" data-shop-category="beans"><strong><span data-display-text="T164"></span></strong></button>
+<button class="shop-category" data-shop-category="cups"><strong><span data-display-text="T167"></span></strong></button>
+<button class="shop-category" data-shop-category="milk"><strong><span data-display-text="T170"></span></strong></button>
+<button class="shop-category" data-shop-category="decor"><strong><span data-display-text="T173"></span></strong></button>
+<button class="shop-category" data-shop-category="robot"><strong><span data-display-text="T176"></span></strong></button>
+</div>
+</div>
+<div class="hidden" id="shopProductView">
+<div class="shop-product-heading"><div><h3 id="shopCategoryTitle" data-display-text="T179"></h3></div></div>
+<div id="shopProducts"></div>
+</div>
+</div></div>
+</dialog>
+<dialog aria-labelledby="inventoryTitle" class="management-dialog inventory-dialog" id="inventoryDialog">
+<div class="management-shell v5-menu-shell">
+<div class="management-topbar v5-menu-header"><div><h2 id="inventoryTitle" data-display-text="T181"></h2></div><div class="nav-actions"><button class="management-back" data-interface-home="inventoryDialog" type="button" data-display-text="T182" title="回主畫面" aria-label="回主畫面"></button><button class="management-back" data-interface-back="inventoryDialog" type="button" data-display-text="T183" title="回上一頁" aria-label="回上一頁"></button></div></div><div class="v5-menu-content">
+<section class="inventory-group"><div class="inventory-group-title"><span data-display-text="T184"></span><h3><span data-display-text="T185"></span></h3><small><span data-display-text="T186"></span></small></div><div class="inventory-grid">
+<div class="inventory-card"><small><span data-display-text="T187"></span></small><strong><span id="beanF" data-display-text="T188"></span></strong></div><div class="inventory-card"><small><span data-display-text="T190"></span></small><strong><span id="beanE" data-display-text="T191"></span></strong></div><div class="inventory-card"><small><span data-display-text="T193"></span></small><strong><span id="beanD" data-display-text="T194"></span></strong></div><div class="inventory-card"><small><span data-display-text="T196"></span></small><strong><span id="beanC" data-display-text="T197"></span></strong></div><div class="inventory-card"><small><span data-display-text="T199"></span></small><strong><span id="beanB" data-display-text="T200"></span></strong></div><div class="inventory-card"><small><span data-display-text="T202"></span></small><strong><span id="beanA" data-display-text="T203"></span></strong></div><div class="inventory-card"><small><span data-display-text="T205"></span></small><strong><span id="beanAplus" data-display-text="T206"></span></strong></div><div class="inventory-card"><small><span data-display-text="T208"></span></small><strong><span id="beanSminus" data-display-text="T209"></span></strong></div><div class="inventory-card"><small><span data-display-text="T211"></span></small><strong><span id="beanS" data-display-text="T212"></span></strong></div><div class="inventory-card"><small><span data-display-text="T214"></span></small><strong><span id="beanSplus" data-display-text="T215"></span></strong></div><div class="inventory-card"><small><span data-display-text="T217"></span></small><strong><span id="beanRminus" data-display-text="T218"></span></strong></div><div class="inventory-card"><small><span data-display-text="T220"></span></small><strong><span id="beanR" data-display-text="T221"></span></strong></div><div class="inventory-card"><small><span data-display-text="T223"></span></small><strong><span id="beanRplus" data-display-text="T224"></span></strong></div><div class="inventory-card"><small><span data-display-text="T226"></span></small><strong><span id="beanSSR" data-display-text="T227"></span></strong></div></div></section>
+<section class="inventory-group"><div class="inventory-group-title"><span data-display-text="T229"></span><h3><span data-display-text="T230"></span></h3><small><span data-display-text="T231"></span></small></div><div class="inventory-grid">
+<div class="inventory-card"><small><span data-display-text="T232"></span></small><strong><span id="cupSmall" data-display-text="T233"></span></strong></div><div class="inventory-card"><small><span data-display-text="T235"></span></small><strong><span id="cupMedium" data-display-text="T236"></span></strong></div><div class="inventory-card"><small><span data-display-text="T238"></span></small><strong><span id="cupLarge" data-display-text="T239"></span></strong></div><div class="inventory-card"><small><span data-display-text="T241"></span></small><strong><span id="cupExtraLarge" data-display-text="T242"></span></strong></div></div></section>
+<section class="inventory-group"><div class="inventory-group-title"><span data-display-text="T244"></span><h3><span data-display-text="T245"></span></h3><small><span data-display-text="T246"></span></small></div><div class="inventory-grid">
+<div class="inventory-card"><small><span data-display-text="T247"></span></small><strong><span id="milkFresh" data-display-text="T248"></span><i><span data-display-text="T249"></span></i></strong></div><div class="inventory-card"><small><span data-display-text="T250"></span></small><strong><span id="milkCondensed" data-display-text="T251"></span><i><span data-display-text="T252"></span></i></strong></div><div class="inventory-card"><small><span data-display-text="T253"></span></small><strong><span id="milkPowder" data-display-text="T254"></span><i><span data-display-text="T255"></span></i></strong></div><div class="inventory-card"><small><span data-display-text="T256"></span></small><strong><span id="milkUht" data-display-text="T257"></span><i><span data-display-text="T258"></span></i></strong></div>
+</div></section>
+<section class="inventory-group"><div class="inventory-group-title"><span data-display-text="T259"></span><h3><span data-display-text="T260"></span></h3><small><span data-display-text="T261"></span></small></div><div class="inventory-grid">
+<div class="inventory-card"><small><span data-display-text="T262"></span></small><strong><span id="indoorCups" data-display-text="T263"></span><i><span data-display-text="T264"></span></i></strong></div><div class="inventory-card"><small><span data-display-text="T265"></span></small><strong><span id="seats" data-display-text="T266"></span><i><span data-display-text="T267"></span></i></strong></div>
+</div></section>
+</div></div>
+<section class="inventory-group" id="mealIngredientInventory"><div class="inventory-group-title"><span data-display-text="T268"></span><h3><span data-display-text="T269"></span></h3><small><span data-display-text="T270"></span></small></div><div class="inventory-grid" id="mealIngredientInventoryGrid"><div class="inventory-card"><small><span data-display-text="T271"></span></small><strong><span id="mealIng0" data-display-text="T272"></span></strong></div><div class="inventory-card"><small><span data-display-text="T274"></span></small><strong><span id="mealIng1" data-display-text="T275"></span></strong></div><div class="inventory-card"><small><span data-display-text="T277"></span></small><strong><span id="mealIng2" data-display-text="T278"></span></strong></div><div class="inventory-card"><small><span data-display-text="T280"></span></small><strong><span id="mealIng3" data-display-text="T281"></span></strong></div><div class="inventory-card"><small><span data-display-text="T283"></span></small><strong><span id="mealIng4" data-display-text="T284"></span></strong></div><div class="inventory-card"><small><span data-display-text="T286"></span></small><strong><span id="mealIng5" data-display-text="T287"></span></strong></div><div class="inventory-card"><small><span data-display-text="T289"></span></small><strong><span id="mealIng6" data-display-text="T290"></span></strong></div><div class="inventory-card"><small><span data-display-text="T292"></span></small><strong><span id="mealIng7" data-display-text="T293"></span></strong></div><div class="inventory-card"><small><span data-display-text="T295"></span></small><strong><span id="mealIng8" data-display-text="T296"></span></strong></div><div class="inventory-card"><small><span data-display-text="T298"></span></small><strong><span id="mealIng9" data-display-text="T299"></span></strong></div><div class="inventory-card"><small><span data-display-text="T301"></span></small><strong><span id="mealIng10" data-display-text="T302"></span></strong></div><div class="inventory-card"><small><span data-display-text="T304"></span></small><strong><span id="mealIng11" data-display-text="T305"></span></strong></div><div class="inventory-card"><small><span data-display-text="T307"></span></small><strong><span id="mealIng12" data-display-text="T308"></span></strong></div><div class="inventory-card"><small><span data-display-text="T310"></span></small><strong><span id="mealIng13" data-display-text="T311"></span></strong></div><div class="inventory-card"><small><span data-display-text="T313"></span></small><strong><span id="mealIng14" data-display-text="T314"></span></strong></div><div class="inventory-card"><small><span data-display-text="T316"></span></small><strong><span id="mealIng15" data-display-text="T317"></span></strong></div><div class="inventory-card"><small><span data-display-text="T319"></span></small><strong><span id="mealIng16" data-display-text="T320"></span></strong></div><div class="inventory-card"><small><span data-display-text="T322"></span></small><strong><span id="mealIng17" data-display-text="T323"></span></strong></div><div class="inventory-card"><small><span data-display-text="T325"></span></small><strong><span id="mealIng18" data-display-text="T326"></span></strong></div></div></section></dialog>
+<dialog class="management-dialog" id="gachaMenuDialog">
+<div class="management-shell v5-menu-shell">
+<div class="management-topbar v5-menu-header"><h2><span data-display-text="T328"></span></h2><div class="nav-actions"><button class="management-back" data-interface-back="gachaMenuDialog" type="button" title="回上一頁" aria-label="回上一頁"><span data-display-text="T337"></span></button><button class="management-back" data-interface-home="gachaMenuDialog" type="button" data-display-text="T329" title="回主畫面" aria-label="回主畫面"></button></div></div><div class="v5-menu-content">
+<div class="shop-category-grid"><button class="shop-category" id="openBeanGacha" type="button"><span data-display-text="T330"></span><strong><span data-display-text="T331"></span></strong></button><button class="shop-category" id="openMealGacha" type="button"><span data-display-text="T333"></span><strong><span data-display-text="T334"></span></strong></button></div>
+</div></div>
+</dialog>
+<dialog class="management-dialog" id="beanGachaDialog">
+<div class="management-shell v5-menu-shell">
+<div class="management-topbar v5-menu-header"><h2><span data-display-text="T336"></span></h2><div class="nav-actions"><button class="management-back" data-interface-back="beanGachaDialog" type="button" data-display-text="T337" title="回上一頁" aria-label="回上一頁"></button><button class="management-back" data-interface-home="beanGachaDialog" type="button" data-display-text="T338" title="回主畫面" aria-label="回主畫面"></button></div></div><div class="v5-menu-content">
+<div class="feature-stat-grid">
+<div class="feature-stat"><small><span data-display-text="T339"></span></small><strong id="gachaMoney" data-display-text="T340"></strong></div>
+<div class="feature-stat"><small><span data-display-text="T341"></span></small><strong id="gachaGL" data-display-text="T342"></strong></div>
+</div>
+<p class="management-intro" id="beanGachaPoolInfo" data-display-text="T343"></p>
+<div class="grid2">
+<button class="secondary" id="beanDrawOne" type="button" data-display-text="T344"></button>
+<button class="primary" id="beanDrawTen" type="button" data-display-text="T345"></button>
+</div>
+</div></div>
+</dialog><dialog class="management-dialog" id="mealIngredientGachaDialog"><div class="management-shell v5-menu-shell"><div class="management-topbar v5-menu-header"><h2><span data-display-text="T346"></span></h2><div class="nav-actions"><button class="management-back" data-interface-back="mealIngredientGachaDialog" type="button" title="回上一頁" aria-label="回上一頁"><span data-display-text="T337"></span></button><button class="management-back" data-interface-home="mealIngredientGachaDialog" type="button" data-display-text="T347" title="回主畫面" aria-label="回主畫面"></button></div></div><div class="v5-menu-content"><p class="management-intro"><span data-display-text="T348"></span></p><div class="feature-stat-grid"><div class="feature-stat"><small><span data-display-text="T349"></span></small><strong id="mealGachaMoney" data-display-text="T350"></strong></div></div><div class="bean-scan-stage hidden" id="mealScanStage"><div class="bean-scan-card" id="mealScanCard"><div class="scan-bean-symbol" data-display-attr-aria-label="A12" id="mealScanSymbol" data-display-text="T351"></div><div class="scan-line"></div><small class="scan-status" id="mealScanStatus" data-display-text="T352"></small><strong class="scan-grade hidden" id="mealScanResult"></strong></div></div><div class="notice-list hidden" id="mealGachaResult"></div><div class="result-dialog-actions"><button class="primary" id="mealDrawOne" type="button" data-display-text="T353"></button><button class="secondary hidden" id="skipMealScan" type="button" data-display-text="T354"></button></div></div></div></dialog>
+<dialog class="result-dialog" id="beanDrawResultDialog">
+<div class="result-shell v5-menu-shell">
+<div class="result-heading v5-menu-header"><div><h2 id="beanDrawResultTitle" data-display-text="T355"></h2></div><div class="nav-actions"><button class="management-back" data-interface-back="beanDrawResultDialog" type="button" title="回上一頁" aria-label="回上一頁"><span data-display-text="T337"></span></button><button class="management-back" data-interface-home="beanDrawResultDialog" type="button" data-display-text="T356" title="回主畫面" aria-label="回主畫面"></button></div></div><div class="v5-menu-content">
+<p class="result-subtitle" id="beanDrawResultSubtitle"></p><div class="bean-scan-stage hidden" id="beanScanStage"><div class="bean-grade-card bean-card bean-scan-card is-scanning" id="beanScanCard"><div class="bean-card-bean scan-bean-symbol" data-display-attr-aria-label="A13"></div><div class="scan-line"></div><strong class="bean-card-name scan-grade" id="beanScanGrade">?</strong></div></div><div class="row visual-result-actions"><button class="secondary hidden" id="skipBeanScan" type="button" data-display-text="T358"></button></div>
+<div class="bean-grade-grid hidden" id="beanDrawResultGrid"></div>
+</div></div>
+</dialog>
+<dialog class="feature-dialog" id="featureDialog"><div class="feature-shell v5-menu-shell">
+<div class="feature-head v5-menu-header"><div><h2 id="featureTitle"></h2></div><div class="nav-actions"><button class="management-back" data-display-text="T361" id="featureBack" data-interface-back="featureDialog" type="button" title="回上一頁" aria-label="回上一頁"></button><button class="management-back" data-display-text="T362" id="featureHome" data-interface-home="featureDialog" type="button" title="回主畫面" aria-label="回主畫面"></button></div></div><div class="v5-menu-content">
+<div class="production-tabs hidden" id="productionTabs"><button class="active" data-prod-tab="productionTakeoutView" type="button"><span data-display-text="T363"></span></button><button data-prod-tab="productionIndoorView" type="button"><span data-display-text="T364"></span></button><button data-prod-tab="productionMaterialsView" type="button"><span data-display-text="T365"></span></button></div>
+<section class="device-section hidden" id="specialCustomerArea"><h3 data-display-text="T447"></h3><div id="specialCustomerCard"></div></section>
+<div class="feature-page hidden" id="customProductionView"><section class="panel"><h2 data-display-text="T449"></h2><div class="custom-production-request"><strong>顧客要求</strong><div id="customProductionRequest" class="muted"></div></div><div class="custom-production-layout"><section class="custom-production-panel"><h3>成品預覽</h3><div class="custom-production-preview" id="customProductionPreview" aria-label="2D 垂直切面預覽"></div></section><section class="custom-production-panel"><h3>可用原料</h3><div class="custom-ingredient-list" id="customProductionIngredients"></div><button class="primary custom-production-make" id="customProductionMake" type="button">客製化製作</button><div class="custom-production-result" id="customProductionResult" role="status" aria-live="polite"></div></section></div></section></div>
+<div class="feature-page hidden" id="productionTakeoutView"><section class="panel"><h2><span data-display-text="T47"></span></h2><div id="takeoutCustomers"></div>
+</section></div>
+<div class="feature-page hidden" id="productionIndoorView"><section class="panel"><h2><span data-display-text="T89"></span></h2><div class="item expansion-tile"><div class="row"><div><strong><span data-display-text="T90"></span></strong><div class="muted"><span data-display-text="T91"></span></div></div><button class="secondary" data-display-text="T92" id="expandShop"></button></div></div><div class="item"><div class="row"><div><strong><span data-display-text="T93"></span></strong></div><button class="secondary" data-display-text="T94" id="buyIndoorCups"></button></div></div><div class="item"><div class="row"><strong><span data-display-text="T95"></span></strong><span class="muted" data-display-text="T96" id="indoorCountdown"></span></div><div class="progress customer-progress"><div id="indoorArrivalBar"></div></div><div id="indoorCustomers"></div></div><div class="item"><div class="row"><label for="serviceFee"><span data-display-text="T97"></span></label><select id="serviceFee"><option data-display-text="T98" value="0"></option><option data-display-text="T99" value="5"></option><option data-display-text="T100" value="10"></option><option data-display-text="T101" value="15"></option><option data-display-text="T102" value="20"></option><option data-display-text="T103" value="25"></option><option data-display-text="T104" value="30"></option></select></div><button class="secondary full" data-display-text="T105" id="setServiceFee"></button></div><div class="item"><div class="row"><label for="mealLimit"><span data-display-text="T106"></span></label><input data-display-attr-placeholder="A8" id="mealLimit" max="120" min="5" step="1" type="number" value="30"/></div><button class="secondary full" data-display-text="T107" id="setMealLimit"></button></div><div class="item hidden" id="pricePanel"><h3><span data-display-text="T86"></span></h3><div class="muted"><span data-display-text="T87"></span></div><div class="row"><input id="smallPrice" max="40" min="30" readonly="" type="number" value="35"/><button class="secondary" data-display-text="T88" id="setPrice"></button></div></div></section></div>
+<div class="feature-page hidden" id="productionMaterialsView"><div class="device-section" id="materialBeanHost"><h3><span data-display-text="T387"></span></h3><h3><span data-display-text="T50"></span></h3><div class="grid3" id="beanSelector"><button class="secondary" data-bean="BEAN-0"><span data-display-text="T51"></span><br/><small><span data-display-text="T52"></span></small></button><button class="secondary" data-bean="BEAN-1"><span data-display-text="T53"></span><br/><small><span data-display-text="T54"></span></small></button><button class="secondary" data-bean="BEAN-2"><span data-display-text="T55"></span><br/><small><span data-display-text="T56"></span></small></button><button class="secondary" data-bean="BEAN-3"><span data-display-text="T57"></span><br/><small><span data-display-text="T58"></span></small></button><button class="secondary" data-bean="BEAN-4"><span data-display-text="T59"></span><br/><small><span data-display-text="T60"></span></small></button><button class="secondary" data-bean="BEAN-5"><span data-display-text="T61"></span><br/><small><span data-display-text="T62"></span></small></button><button class="secondary" data-bean="BEAN-6"><span data-display-text="T63"></span><br/><small><span data-display-text="T64"></span></small></button><button class="secondary" data-bean="BEAN-7"><span data-display-text="T65"></span><br/><small><span data-display-text="T66"></span></small></button><button class="secondary" data-bean="BEAN-8"><span data-display-text="T67"></span><br/><small><span data-display-text="T68"></span></small></button><button class="secondary" data-bean="BEAN-9"><span data-display-text="T69"></span><br/><small><span data-display-text="T70"></span></small></button><button class="secondary" data-bean="BEAN-10"><span data-display-text="T71"></span><br/><small><span data-display-text="T72"></span></small></button><button class="secondary" data-bean="BEAN-11"><span data-display-text="T73"></span><br/><small><span data-display-text="T74"></span></small></button><button class="secondary" data-bean="BEAN-12"><span data-display-text="T75"></span><br/><small><span data-display-text="T76"></span></small></button><button class="secondary" data-bean="BEAN-13"><span data-display-text="T77"></span><br/><small><span data-display-text="T78"></span></small></button></div></div><div class="device-section" id="materialMilkHost"><h3><span data-display-text="T388"></span></h3><div class="item"><label for="milkType"><span data-display-text="T79"></span></label><select id="milkType"><option data-display-text="T80" value="fresh"></option><option data-display-text="T81" value="condensed"></option><option data-display-text="T82" value="powder"></option><option data-display-text="T83" value="uht"></option></select><div class="muted"><span data-display-text="T84"></span></div></div></div><div class="device-section"><p class="muted"><b data-display-text="T389" id="materialSelectedBean"></b></p><p class="muted"><b data-display-text="T390" id="materialSelectedMilk"></b></p><p class="muted" data-display-text="T391" id="materialSelectionFeedback" role="status"></p></div></div>
+<div class="feature-page hidden" id="smartControlView">
+<div class="computer-case-layout">
+<section class="computer-case-visual" data-display-attr-aria-label="A14">
+<div aria-hidden="true" class="computer-case-2d">
+<div class="computer-case-front">
+<div class="computer-case-drive"></div>
+<div class="computer-case-power"></div>
+<div class="computer-case-indicator"></div>
+</div>
+</div>
+</section>
+<section class="computer-case-data">
+<div class="computer-case-spec"><span data-display-text="T394"></span><span data-display-text="T396"></span></div>
+<button class="primary full" data-display-text="T397" id="openControlComputer" type="button"></button>
+</section>
+</div>
+<section class="device-section robot-staff-section hidden" id="robotManagementSection">
+<div class="row"><h3><span data-display-text="T398"></span></h3><span class="pill" data-display-text="T399" id="robotUnlockBadge"></span></div>
+<div class="feature-stat-grid visual-robot-stats">
+<div class="feature-stat"><small><span data-display-text="T400"></span></small><strong data-display-text="T401" id="robotEmployeeCount"></strong></div>
+<div class="feature-stat"><small><span data-display-text="T402"></span></small><strong data-display-text="T403" id="robotBusyCount"></strong></div>
+</div>
+<p class="muted" id="robotEmployeeStatus"></p>
+<div id="robotManagementList"></div>
+</section>
+</div>
+<div class="feature-page hidden" id="powerView">
+<section class="device-section">
+<h3><span data-display-text="T453"></span></h3>
+<div class="device-row"><div><strong data-display-text="T454"></strong><small id="powerMachineDetail"></small></div><strong id="powerMachineWatts"></strong></div>
+<div class="device-row"><div><strong data-display-text="T455"></strong><small id="powerLightDetail"></small></div><strong id="powerLightWatts"></strong></div>
+<div class="feature-stat-grid">
+<div class="feature-stat"><small data-display-text="T456"></small><strong id="powerTotalWatt"></strong></div>
+<div class="feature-stat"><small data-display-text="T457"></small><strong id="powerDailyCost"></strong></div>
+</div>
+<p class="muted" data-display-text="T458"></p>
+</section>
+<section class="device-section">
+<h3><span data-display-text="T459"></span></h3>
+<div class="device-row"><strong data-display-text="T460"></strong><strong id="powerPeriodCost"></strong></div>
+<div class="device-row"><strong data-display-text="T461"></strong><strong id="powerNextBill"></strong></div>
+</section>
+<button class="secondary full" data-display-text="T462" id="openSmartControlFromPower" type="button"></button>
+</div>
+<div class="feature-page hidden" id="controlComputerView">
+<div id="computerBoardView">
+<div class="row stack visual-computer-board-heading">
+<div><div class="muted"><span data-display-text="T404"></span></div><h3><span data-display-text="T405"></span></h3></div>
+</div>
+<section class="motherboard-canvas" data-display-attr-aria-label="A15">
+<div class="motherboard-board">
+<div class="motherboard-board-title"><span data-display-text="T407"></span></div>
+<div class="motherboard-board-core">
+<div class="motherboard-rear-io"><span data-display-text="T445"></span></div>
+<button class="computer-slot installed cpu-slot" data-computer-slot="cpu" type="button"><span data-display-text="T408"></span></button>
+<div class="ram-slot-stack">
+<button class="computer-slot installed ram-slot" data-computer-slot="ram0" type="button"><span data-display-text="T409"></span></button>
+<button class="computer-slot empty ram-slot" data-computer-slot="ram1" type="button"><span data-display-text="T410"></span></button>
+</div>
+<button class="computer-slot installed m2-slot" data-computer-slot="m2-0" type="button"><span data-display-text="T412"></span></button>
+<button class="computer-slot empty pcie-slot" data-computer-slot="pcie0" type="button"><span data-display-text="T411"></span></button>
+<button class="computer-slot installed southbridge-slot" data-computer-slot="southbridge" type="button"><span data-display-text="T446"></span></button>
+</div>
+</div>
+</section>
+</div>
+<div class="hidden" id="computerPartDetailView">
+<div class="row stack visual-computer-detail-heading">
+<div><div class="muted"><span data-display-text="T418"></span></div><h3 data-display-text="T419" id="computerPartTitle"></h3></div>
+</div>
+<section class="device-section"><div class="grid2 computer-detail-grid" id="computerPartDetail"></div></section>
+</div>
+</div>
+<div class="feature-page hidden" id="noticeView"><div class="notice-list" id="noticeList"></div></div>
+</div></div></dialog>
+<dialog aria-labelledby="openingDiscountTitle" class="opening-discount-dialog" id="openingDiscountDialog"><div class="v5-menu-shell"><div class="v5-menu-content">
+<h2 id="openingDiscountTitle" data-display-text="T421"></h2>
+<p><span data-display-text="T422"></span></p>
+<div class="choices">
+<button class="secondary" id="chooseHalfDiscount" type="button"><span data-display-text="T423"></span><span data-display-text="T424"></span></button>
+<button class="secondary" id="chooseEightyDiscount" type="button"><span data-display-text="T425"></span><span data-display-text="T426"></span></button>
+<button class="secondary" id="chooseNoDiscount" type="button"><span data-display-text="T427"></span><span data-display-text="T428"></span></button>
+</div>
+</div></div></dialog>
+<dialog class="management-dialog" id="eventDialog" aria-labelledby="eventDialogTitle"><div class="management-shell v5-menu-shell"><div class="management-topbar v5-menu-header"><h2 id="eventDialogTitle"></h2></div><div class="v5-menu-content"><div class="management-intro" id="eventDialogDescription"></div><div class="choices" id="eventDialogOptions"></div></div></div></dialog>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+let currentScreen = 'L0';
+let soundDialogOrigin = 'L0';
+let gameHasStarted = false;
+let timestop = true;
+let gameFrame = 0;
+const FRAME_MS = 100;
+const UniqueRealClock = Object.freeze({
+  getTime: () => Date.now()
+});
+// 唯一排程區
+const ScheduleSystem = (() => {
+  const realTasks = new Set();
+  const gameTasks = new Set();
+  let frameTrigger = null;
+  function armRealTask(task) {
+    if (!task.active) return;
+    task.timerId = window.setTimeout(() => {
+      if (!task.active) return;
+      const now = UniqueRealClock.getTime();
+      if (now < task.dueAt) return armRealTask(task);
+      if (task.interval > 0) task.dueAt = now + task.interval;
+      else cancelReal(task);
+      task.callback();
+      if (task.active && task.interval > 0) armRealTask(task);
+    }, Math.max(0, task.dueAt - UniqueRealClock.getTime()));
+  }
+  function scheduleReal(callback, delayMs = 0, intervalMs = 0) {
+    if (typeof callback !== 'function') throw new TypeError('時間排程回呼必須是函式');
+    const task = {
+      callback,
+      dueAt: UniqueRealClock.getTime() + Math.max(0, Number(delayMs) || 0),
+      interval: Math.max(0, Number(intervalMs) || 0),
+      active: true,
+      timerId: null
+    };
+    realTasks.add(task);
+    armRealTask(task);
+    return task;
+  }
+  function cancelReal(task) {
+    if (!task || !realTasks.has(task)) return false;
+    task.active = false;
+    if (task.timerId !== null) window.clearTimeout(task.timerId);
+    task.timerId = null;
+    realTasks.delete(task);
+    return true;
+  }
+  const delayReal = delayMs => new Promise(resolve => scheduleReal(resolve, delayMs));
+  function scheduleGameFrames(delayFrames, callback) {
+    if (!Number.isInteger(delayFrames) || delayFrames < 0) throw new TypeError('排程延遲必須是非負 Frame 整數');
+    if (typeof callback !== 'function') throw new TypeError('排程回呼必須是函式');
+    const task = {dueFrame: gameFrame + delayFrames, callback, status: 'pending'};
+    gameTasks.add(task);
+    return task;
+  }
+  function setGameTaskStatus(task, status) {
+    if (!gameTasks.has(task)) return false;
+    task.status = status;
+    if (['completed', 'cancelled', 'failed'].includes(status)) gameTasks.delete(task);
+    return true;
+  }
+  function cancelGameSchedule(task) {
+    if (!gameTasks.has(task) || ['completed', 'cancelled', 'failed'].includes(task.status)) return false;
+    return setGameTaskStatus(task, 'cancelled');
+  }
+  function hasPendingGameSchedules() {
+    for (const task of gameTasks) {
+      if (task.status === 'pending') return true;
+    }
+    return false;
+  }
+  function runGameSchedules() {
+    for (const task of gameTasks) {
+      if (task.status !== 'pending' || task.dueFrame > gameFrame) continue;
+      setGameTaskStatus(task, 'running');
+      try {
+        task.callback();
+        setGameTaskStatus(task, 'completed');
+      } catch (error) {
+        task.error = error;
+        setGameTaskStatus(task, 'failed');
+        throw error;
+      }
+    }
+  }
+  function startFrameTrigger(callback) {
+    if (frameTrigger !== null) return false;
+    frameTrigger = window.setInterval(callback, FRAME_MS);
+    return true;
+  }
+  return Object.freeze({
+    scheduleReal, cancelReal, delayReal,
+    scheduleGameFrames, cancelGameSchedule,
+    hasPendingGameSchedules, runGameSchedules, startFrameTrigger
+  });
+})();
+window.LMcafeScheduleSystem = ScheduleSystem;
+const TimeSystem = (() => {
+  let started = false;
+  const UniqueGameClock = Object.freeze({
+    receiveUpdateRequest() {
+      gameFrame += 1;
+      ScheduleSystem.runGameSchedules();
+      return true;
+    },
+    getFrame: () => gameFrame
+  });
+  const TimeJudgement = Object.freeze({
+    receiveRequest() {
+      if (timestop) return false;
+      const updated=UniqueGameClock.receiveUpdateRequest();
+      if(!customerArrivalTask&&customerTotalDelayFrames===null)scheduleCustomerArrival();
+      return updated;
+    }
+  });
+  function start() {
+    if (started) return false;
+    started = true;
+    ScheduleSystem.startFrameTrigger(TimeJudgement.receiveRequest);
+    return true;
+  }
+  function getState() {
+    return Object.freeze({
+      initialized: started,
+      realTime: UniqueRealClock.getTime(),
+      gameFrame: UniqueGameClock.getFrame()
+    });
+  }
+  return Object.freeze({
+    getRealTime: UniqueRealClock.getTime,
+    getGameFrame: UniqueGameClock.getFrame,
+    start,
+    getState
+  });
+})();
+window.LMcafeTimeSystem = TimeSystem;
+function setTimeStop(value) {
+  const next = Boolean(value);
+  if (next === timestop) return;
+  timestop = next;
+  requestVisual('pauseState', timestop);
+  if (!timestop) {
+    if(!state.energyInfinite && state.energy===0) advanceDay();
+    scheduleCustomerArrival();
+  }
+  requestVisual('customers');
+  requestVisual('robotManagement');
+  requestVisual('robotCountdowns');
+}
+const BEAN_DEFS = Object.freeze([
+  {id:'BEAN-0',grade:'F'},{id:'BEAN-1',grade:'E'},{id:'BEAN-2',grade:'D'},
+  {id:'BEAN-3',grade:'C'},{id:'BEAN-4',grade:'B'},{id:'BEAN-5',grade:'A'},
+  {id:'BEAN-6',grade:'A+'},{id:'BEAN-7',grade:'S-'},{id:'BEAN-8',grade:'S'},
+  {id:'BEAN-9',grade:'S+'},{id:'BEAN-10',grade:'R-'},{id:'BEAN-11',grade:'R'},
+  {id:'BEAN-12',grade:'R+'},{id:'BEAN-13',grade:'SSR'}
+]);
+const BEANS = BEAN_DEFS.map(item=>item.id);
+const BEAN_GRADE = Object.freeze(Object.fromEntries(BEAN_DEFS.map(item=>[item.id,item.grade])));
+const CUP_DEFS = Object.freeze([
+  {id:'CUP-0',key:'small',label:'小杯'},
+  {id:'CUP-1',key:'medium',label:'中杯'},
+  {id:'CUP-2',key:'large',label:'大杯'},
+  {id:'CUP-3',key:'extraLarge',label:'超大杯'}
+]);
+const CUP_IDS = CUP_DEFS.map(item=>item.id);
+const CUP_LABEL = Object.freeze(Object.fromEntries(CUP_DEFS.map(item=>[item.id,item.label])));
+const LONG_REP_CHANGE = {"BEAN-0":-2,"BEAN-1":-1,"BEAN-2":0,"BEAN-3":1,"BEAN-4":2,"BEAN-5":3,"BEAN-6":4,"BEAN-7":5,"BEAN-8":6,"BEAN-9":7};
+const SERVICE_FEE_REP = {0:2,5:1,10:0,15:-1,20:-2,25:-3,30:-4};
+const CUSTOMER_WAIT_FRAMES = 100;
+const ROBOT_BASE_COST = 40000;
+const BEAN_COST = {"BEAN-0":1000,"BEAN-1":1500,"BEAN-2":2000,"BEAN-3":2500,"BEAN-4":3000,"BEAN-5":3500,"BEAN-6":4000,"BEAN-7":null,"BEAN-8":null,"BEAN-9":null,"BEAN-10":null,"BEAN-11":null,"BEAN-12":null,"BEAN-13":null};
+const BEAN_GACHA_ONLY = new Set(['BEAN-7','BEAN-8','BEAN-9','BEAN-10','BEAN-11','BEAN-12','BEAN-13']);
+const CUP_COST = {"CUP-0":150,"CUP-1":300,"CUP-2":400,"CUP-3":500};
+const CUP_PRICE = {"CUP-0":35,"CUP-1":55,"CUP-2":70,"CUP-3":80};
+const COFFEE_RECIPE = {
+  "CUP-0":{beans:15,energy:1,ep:10},"CUP-1":{beans:25,energy:2,ep:15},
+  "CUP-2":{beans:30,energy:3,ep:20},"CUP-3":{beans:35,energy:4,ep:25}
+};
+const CUP_WEIGHT_FACTOR = {"CUP-0":1,"CUP-1":1.1,"CUP-2":1.2,"CUP-3":1.3};
+const DEFAULT_BEANS = Object.fromEntries(BEANS.map(id=>[id,0]));
+const DEFAULT_CUPS = Object.fromEntries(CUP_IDS.map(id=>[id,0]));
+function normalizeBeanCupState(target){
+  const oldBeans=target.beans||{}; const oldCups=target.cups||{};
+  target.beans=Object.fromEntries(BEANS.map(id=>[id,Number(oldBeans[id]??oldBeans[BEAN_GRADE[id]]??0)||0]));
+  target.cups=Object.fromEntries(CUP_DEFS.map(item=>[item.id,Number(oldCups[item.id]??oldCups[item.key]??0)||0]));
+  target.selectedBean=beanId(target.selectedBean)||'BEAN-0';
+  if(!Array.isArray(target.customers))target.customers=[];
+  target.customers.forEach(customer=>{if(customer?.size)customer.size=cupId(customer.size)||customer.size;});
+  target.nextCustomerId=Math.max(Number(target.nextCustomerId)||1,...target.customers.map(customer=>(Number(customer.id)||0)+1));
+  target.nextCustomerSequence=Math.max(Number(target.nextCustomerSequence)||1,...target.customers.map(customer=>(Number(customer.createdSeq)||0)+1));
+  (target.robotEmployees||[]).forEach(robot=>{if(robot?.job?.size)robot.job.size=cupId(robot.job.size)||robot.job.size;});
+  return target;
+}
+const MILK_INFO = {
+  fresh:{id:'MILK-0',label:'鮮乳',pack:1000,unit:'ml',use:50,cost:90},
+  condensed:{id:'MILK-1',label:'煉乳',pack:1000,unit:'ml',use:50,cost:80},
+  powder:{id:'MILK-2',label:'奶粉',pack:100,unit:'g',use:5,cost:60},
+  uht:{id:'MILK-3',label:'保久乳',pack:1000,unit:'ml',use:50,cost:70}
+};
+const INPUT_LIMITS = { money:1_000_000_000, ep:1_000_000_000, day:1_000_000, bean:1_000_000_000, cup:1_000_000, stock:1_000_000_000, count:1_000_000 };
+const EXPANSION_COSTS = Object.freeze([1000000,2000000,4000000,8000000,16000000,32000000,64000000]);
+const state = {
+  money:10000, gl:0, energy:30, energyInfinite:false, maxEnergy:30, ep:0, level:0, day:1, weather:null, weatherDay:0,
+  beans:{...DEFAULT_BEANS}, mealIngredients:{bread:0,flour:0,rice:0,chicken:0,egg:0,milk:0,butter:0,cream:0,yogurt:0,lettuce:0,tomato:0,cucumber:0,onion:0,potato:0,fruit:0,ketchup:0,jam:0,sauce:0,sugar:0}, cups:{...DEFAULT_CUPS},
+  milkStock:{fresh:0,condensed:0,powder:0,uht:0}, indoorCups:0, seats:5, selectedBean:'BEAN-0', selectedMilk:'fresh', customers:[], nextCustomerId:1, nextCustomerSequence:1,
+  discount:1, d1Choice:null,
+  income:0, spend:0, longRep:0, shortRep:0,
+  expansionCount:0, solar:0, decor:0, serviceFee:0, loanBalance:0, loanRate:1.5, loanDue:30,
+  mealLimit:30, robotEmployees:[], noticeLog:[], beanUnlockNotified:[], specialCustomer:null, memberCustomers:[],
+  devices:{smartOrderMachine:1,light:5},
+  electricityPeriodCost:0,electricityPeriodUsage:0,electricityTotalUsage:0,electricityTotalCost:0,utilityDue:60
+};
+function getRobotDisplayStatus(robot, sourceState=state, paused=timestop){
+  if(!robot?.job)return '待命中 · 自動尋找顧客';
+  const job=robot.job;
+  const target=sourceState.customers.find(customer=>customer.id===job.customerId&&customer.channel===job.type&&customer.status==='waiting');
+  const kind=job.type==='takeout'?'外帶':'內用';
+  const product=target?(target.kind==='milk'?'小杯牛奶咖啡':`${CUP_LABEL[target.size]}咖啡`):'顧客已離開';
+  const timer=paused?'暫停':`${integerize(Math.max(0,job.remainingFrames)/10,'ceil')} 秒`;
+  return `處理中 · ${kind}顧客 #${job.customerId} · ${product} · 剩餘 ${timer}`;
+}
+function getCustomerRobotDisplayStatus(channel, customerId, sourceState=state, paused=timestop){
+  const robot=sourceState.robotEmployees.find(item=>item.job?.customerId===customerId&&item.job?.type===channel);
+  return robot?.job?getRobotDisplayStatus(robot,sourceState,paused):'等待製作';
+}
+function getControlComputerDisplayData(){
+  const rows={
+    cpu:[['CPU 型號','ALH-105v8'],['核心數','4 核'],['最高運作頻率','5.1 GHz'],['內顯型號','ALH-gp806v6'],['GPU 類型','內顯']],
+    ram0:[['插槽','RAM 0'],['容量','8 GB'],['記憶體類型','DDR4'],['記憶體速度','3200 MHz']],
+    'm2-0':[['插槽','M.2 0'],['儲存類型','QLC'],['容量','128 GB']],
+    southbridge:[['主機板型號','ABD-HM630'],['主機板尺寸','MATX']]
+  };
+  return INITIAL_CONTROL_COMPUTER.map(part=>({...part,rows:rows[part.id]||[]}));
+}
+function createCustomerDisplaySnapshot(sourceState=state, frame=TimeSystem.getGameFrame(), paused=timestop){
+  return Object.fromEntries(sourceState.customers.map(customer=>{
+    const indoor=customer.channel==='indoor';
+    const eating=indoor&&customer.status==='eating';
+    const wait=customer.status==='waiting'?waitProgress(customer.arrivedFrame,frame):null;
+    const elapsed=eating?Math.max(0,frame-customer.mealStartedFrame):0;
+    const duration=Math.max(1,Number(customer.mealDurationFrames)||1);
+    const plan=customer.status==='waiting'?getCustomerCoffeePlan(customer,sourceState.selectedBean,sourceState.selectedMilk,sourceState):null;
+    const missing=plan?.missingMaterials||[];
+    return [customer.id,{
+      statusText:eating?'用餐中':getCustomerRobotDisplayStatus(customer.channel,customer.id,sourceState,paused),
+      timerText:eating?`剩餘 ${integerize(Math.max(0,duration-elapsed)/10,'ceil')} 秒`:indoor?'等待製作中':`等待倒數 ${integerize(wait.remaining/10,'ceil')} 秒`,
+      progressValue:eating?elapsed/duration*100:indoor?0:wait.percent,
+      plan,
+      actionText:missing.length?'缺少：'+missing.join('、'):'製作此顧客需求',
+      actionDisabled:missing.length>0
+    }];
+  }));
+}
+function createVisualSnapshot(shopCategory){
+  return {
+    achievementUnlocked:{...(state.achievementUnlocked||{})},
+    beanIds:[...BEANS],
+    beanGrades:{...BEAN_GRADE},
+    cupLabels:{...CUP_LABEL},
+    milkLabels:Object.fromEntries(Object.entries(MILK_INFO).map(([id,item])=>[id,item.label])),
+    mealIngredientKeys:[...MEAL_INGREDIENT_KEYS],
+
+    eventDisplayData:EVENT_DEFINITIONS[eventId]?{id:eventId,name:EVENT_DEFINITIONS[eventId].name,options:EVENT_DEFINITIONS[eventId].options.map(option=>({...option}))}:null,
+    specialIngredientCatalog:SPECIAL_FESTIVAL_INGREDIENTS.map(item=>({id:item.id,name:item.name,color:item.color})),
+    controlComputerDisplayData:getControlComputerDisplayData(),
+
+    achievementCategory,
+    selectedAchievementId,
+    beans:{...state.beans},
+    cups:{...state.cups},
+    customers:state.customers.map(customer=>({...customer,robotStatus:getCustomerRobotDisplayStatus(customer.channel,customer.id,state,timestop)})),
+    specialCustomer:state.specialCustomer?{...state.specialCustomer,requiredIngredients:[...(state.specialCustomer.requiredIngredients||[])],selectedIngredients:[...(state.specialCustomer.selectedIngredients||[])]}:null,
+    memberCustomers:state.memberCustomers.map(customer=>({...customer})),
+    eventId,
+    day:state.day,
+    decor:state.decor,
+    energy:state.energy,
+    energyInfinite:state.energyInfinite,
+    ep:state.ep,
+    expansionCount:state.expansionCount,
+    gl:state.gl,
+    gameFrame:TimeSystem.getGameFrame(),
+    timestop,
+    income:state.income,
+    indoorCups:state.indoorCups,
+    level:state.level,
+    loanBalance:state.loanBalance,
+    loanDue:state.loanDue,
+    loanRate:state.loanRate,
+    longRep:state.longRep,
+    maxEnergy:state.maxEnergy,
+    mealIngredients:{...state.mealIngredients},
+    mealLimit:state.mealLimit,
+    mealDrawPending:!!state.mealDrawPending,
+    beanDrawPending:!!state.beanDrawPending,
+    mealDrawDisabled:state.money<100||!!state.mealDrawPending,
+    netIncome:state.income-state.spend,
+    expansionAffordable:state.money>=getExpansionDetails(state.expansionCount).cost,
+    hasExpansion:(Number(state.expansionCount)||0)>0,
+    power:{machines:Math.max(0,Number(state.devices?.smartOrderMachine)||0),lights:Math.max(0,Number(state.devices?.light)||0),machineWatts:Math.max(0,Number(state.devices?.smartOrderMachine)||0)*10,lightWatts:Math.max(0,Number(state.devices?.light)||0)*40,totalWatts:getDailyElectricityUsage(),dailyCost:getDailyElectricityCost(),periodCost:state.electricityPeriodCost,nextBillDay:state.utilityDue},
+    calendar:calendarInfo(state.day),epThresholdStart:threshold(state.level),epThresholdEnd:threshold(state.level+1),longRepGrade:longRepGrade(state.longRep),indoorCapacity:getIndoorCapacity(state),expansionDetails:getExpansionDetails(state.expansionCount),achievementDefinitions:achievementDefinitions(state),
+    levelAccess:{robot:LevelSystem.isUnlocked('robot',null,state.level),priceAdjustment:LevelSystem.isUnlocked('priceAdjustment',null,state.level),milk:LevelSystem.isUnlocked('milk',null,state.level),expansion:LevelSystem.isUnlocked('expansion',null,state.level),indoorCups:LevelSystem.isUnlocked('indoorCups',null,state.level),serviceFee:LevelSystem.isUnlocked('serviceFee',null,state.level),mealLimit:LevelSystem.isUnlocked('mealLimit',null,state.level),beans:Object.fromEntries(BEANS.map(id=>[id,LevelSystem.isUnlocked('bean',id,state.level)]))},
+    customerDisplay:createCustomerDisplaySnapshot(state,TimeSystem.getGameFrame(),timestop),
+    shopDisplayData:getShopDisplayData(shopCategory??activeShopCategory,state),
+    loanDisplayData:getLoanDisplayData(state),
+    beanGachaDisplayData:getBeanGachaDisplayData(state),
+    milkStock:{...state.milkStock},
+    money:state.money,
+    noticeLog:state.noticeLog.map(item=>({...item})),
+    robotEmployees:state.robotEmployees.map(robot=>({...robot,job:robot.job?{...robot.job}:null,displayStatus:getRobotDisplayStatus(robot,state,timestop)})),
+    seats:state.seats,
+    selectedBean:state.selectedBean,
+    selectedMilk:state.selectedMilk,
+    shortRep:state.shortRep,
+    solar:state.solar,
+    spend:state.spend,
+    weather:state.weather,
+    devices:{...state.devices},
+    electricity:{
+      dailyUsage:getDailyElectricityUsage(),
+      dailyCost:getDailyElectricityCost(),
+      periodUsage:state.electricityPeriodUsage,
+      periodCost:state.electricityPeriodCost,
+      totalUsage:state.electricityTotalUsage,
+      totalCost:state.electricityTotalCost,
+      nextBillDay:state.utilityDue
+    }
+  };
+}
+function requestVisual(target='game',...args){
+  const needsSnapshot=['game','feature.show','noticeLog','customers','robotManagement','robotCountdowns','controlComputer','achievements','shopProducts','loan','shop.category','feature.tab','beanGacha.refresh','beanDrawResults','mealScan','mealGacha.refresh','event.show','customProduction'].includes(target);
+  if(target==='shop.category')activeShopCategory=String(args[0]||'');
+  if(target==='shop.view'&&(args[0]==='home'||args[0]==='back'))activeShopCategory='';
+  if(target==='achievements'||target==='game')normalizeAchievementSelection();
+  if(needsSnapshot)visualState=createVisualSnapshot(target==='shop.category'?args[0]:undefined);
+  return VisualSystem.dispatch(target,...args);
+}
+
+let changingDay = false;
+let eventId = 0;
+// 唯一顯示提示文字區
+const STATIC_DISPLAY_TEXT = Object.freeze({"T463":"開始遊戲","T464":"× 返回主選單","T465":"×","T1":"◉","T2":"10,000","T3":"◉","T4":"0","T5":"♥","T6":"30","T7":"/","T8":"30","T9":"LV","T10":"0","T11":"0 / 100 EP","T12":"B","T13":"/","T14":"0","T16":"LMcafe","T18":"聲音","T19":"靜音","T20":"音樂 ","T21":"28%","T22":"音效 ","T23":"45%","T24":"日期","T25":"第1年・春季 D1","T26":"晴","T27":"☕","T28":"製作區","T29":"ϟ","T30":"電力區","T31":"▦","T32":"商店","T33":"▤","T34":"原料庫存","T35":"▣","T36":"通知與記錄","T37":"✦","T38":"成就","T39":"✧","T40":"抽卡","T41":"💳","T42":"貸款資訊","T43":"📊 每日結算","T44":"💾 存檔","T46":"🔊 聲音","T47":"顧客與製作","T50":"選擇咖啡豆","T51":"F 級","T52":"1,000 LT/kg","T53":"E 級","T54":"1,500 LT/kg","T55":"D 級","T56":"2,000 LT/kg","T57":"C 級","T58":"2,500 LT/kg","T59":"B 級","T60":"3,000 LT/kg","T61":"A 級","T62":"3,500 LT/kg","T63":"A+ 級","T64":"4,000 LT/kg","T65":"S- 級","T66":"抽卡限定","T67":"S 級","T68":"抽卡限定","T69":"S+ 級","T70":"抽卡限定","T71":"R- 級","T72":"抽卡限定","T73":"R 級","T74":"抽卡限定","T75":"R+ 級","T76":"抽卡限定","T77":"SSR 級","T78":"抽卡限定","T79":"牛奶咖啡原料（LV5）","T80":"鮮乳","T81":"煉乳","T82":"奶粉","T83":"保久乳","T84":"每杯擇一：鮮乳／煉乳／保久乳 50ml；奶粉 5g。庫存不足時不能製作。","T86":"小杯售價調整（LV2）","T87":"價格調整功能目前尚未開放。","T88":"未開放","T89":"內用區","T90":"第一次擴店","T91":"費用：1,000,000 LT；增加 15 個座位；室內客人到達速率 ×0.8","T92":"擴店","T93":"內用杯 ×10","T94":"購買 10 個","T95":"內用顧客","T96":"準備中","T97":"室內服務費","T98":"0%","T99":"5%","T100":"10%","T101":"15%","T102":"20%","T103":"25%","T104":"30%","T105":"套用服務費","T106":"用餐時間上限（秒）","T107":"套用時間限制","T108":"貸款週期","T109":"下次貸款收取日","T110":"D","T111":"30","T112":"每日結算","T113":"正常營業","T114":"營收","T115":"0","T116":" LT","T117":"支出","T118":"0","T119":" LT","T120":"淨額","T121":"0","T122":" LT","T123":"結束今日並進入下一天","T129":"Debug Console","T130":"Debug","T131":"help · all max · money N|max · gl N|max · lv N|max · ep N|max · day N|max · energy N|max|inf · bean 豆級 N|max · cup 杯型 N|max","T132":"成就系統 ","T133":"✕","T134":"0 / 0","T135":"0%","T136":"✦ ","T137":"全部","T138":"◈ ","T139":"LT 財富成就","T140":"♜ ","T141":"長期風評成就","T142":"⌃ ","T143":"等級成就","T144":"全部成就","T145":"✧","T146":"選擇一項成就","T147":"每日結算","T148":"‹","T149":"⌂","T150":"貸款資訊","T151":"‹","T152":"⌂","T156":"聲音設定","T157":"‹","T158":"⌂","T160":"商店","T161":"⌂","T162":"‹","T164":"咖啡豆","T167":"外帶杯","T170":"牛奶原料","T173":"裝潢","T176":"機器人","T178":"‹","T179":"商品","T181":"原料庫存","T182":"⌂","T183":"‹","T184":"01","T185":"咖啡豆","T186":"單位：g","T187":"F 級咖啡豆","T188":"0","T190":"E 級咖啡豆","T191":"0","T193":"D 級咖啡豆","T194":"0","T196":"C 級咖啡豆","T197":"0","T199":"B 級咖啡豆","T200":"0","T202":"A 級咖啡豆","T203":"0","T205":"A+ 級咖啡豆","T206":"0","T208":"S- 級咖啡豆","T209":"0","T211":"S 級咖啡豆","T212":"0","T214":"S+ 級咖啡豆","T215":"0","T217":"R- 級咖啡豆","T218":"0","T220":"R 級咖啡豆","T221":"0","T223":"R+ 級咖啡豆","T224":"0","T226":"SSR 級咖啡豆","T227":"0","T229":"02","T230":"外帶杯","T231":"單位：個","T232":"小杯外帶杯","T233":"0","T235":"中杯外帶杯","T236":"0","T238":"大杯外帶杯","T239":"0","T241":"超大杯外帶杯","T242":"0","T244":"03","T245":"牛奶原料","T246":"依原料標示單位","T247":"鮮乳","T248":"0","T249":"ml","T250":"煉乳","T251":"0","T252":"ml","T253":"奶粉","T254":"0","T255":"g","T256":"保久乳","T257":"0","T258":"ml","T259":"04","T260":"其他庫存","T261":"既有項目","T262":"室內用杯","T263":"0","T264":"個","T265":"座位容量","T266":"0","T267":"位","T268":"05","T269":"簡餐原料","T270":"單位：份","T271":"吐司","T272":"0","T274":"麵粉","T275":"0","T277":"白米","T278":"0","T280":"雞肉","T281":"0","T283":"雞蛋","T284":"0","T286":"營業用乳","T287":"0","T289":"奶油","T290":"0","T292":"鮮奶油","T293":"0","T295":"優格","T296":"0","T298":"生菜","T299":"0","T301":"番茄","T302":"0","T304":"小黃瓜","T305":"0","T307":"洋蔥","T308":"0","T310":"馬鈴薯","T311":"0","T313":"水果","T314":"0","T316":"番茄醬","T317":"0","T319":"果醬","T320":"0","T322":"醬料","T323":"0","T325":"糖","T326":"0","T328":"抽卡","T329":"⌂","T330":"☕","T331":"咖啡豆抽卡","T333":"▧","T334":"簡餐原料池","T336":"咖啡豆抽卡","T337":"‹","T338":"⌂","T339":"Lita","T340":"10,000","T341":"Gold Lita","T342":"0","T343":"抽取池依照目前等級開放。","T344":"單抽 · 5,000 Lita + 5 Gold Lita","T345":"十連送一抽 · 50,000 Lita + 50 Gold Lita（共 11 抽）","T346":"簡餐原料抽卡","T347":"⌂","T348":"每次抽卡消耗 100 LT，隨機取得一種簡餐原料一份。","T349":"Lita","T350":"10,000","T351":"◈","T352":"","T353":"抽取一次 · 100 LT","T354":"跳過掃描，查看結果","T355":"咖啡豆抽卡結果","T356":"⌂","T358":"查看抽取結果","T361":"‹","T362":"⌂","T363":"☕ 外帶","T364":"▤ 內用","T365":"◈ 原料","T387":"咖啡豆種類","T388":"牛奶原料","T389":"F 級","T390":"鮮乳","T391":"此處選擇會套用於所有外帶與內用顧客。","T394":"基礎 MATX 機殼","T396":"MATX","T397":"開啟智控電腦","T398":"機器人管理","T399":"LV20 解鎖","T400":"持有機器人","T401":"0","T402":"目前處理中","T403":"0","T404":"主機板配置","T405":"元件位置總覽","T406":"返回中控","T407":"主機板元件配置圖（俯視）","T408":"CPU","T409":"RAM 插槽 1","T410":"RAM 插槽 2","T411":"PCIe 0","T412":"M.2 0","T418":"硬體詳細資訊","T419":"CPU","T420":"返回主機板","T421":"D1｜開幕折扣","T422":"咖啡店今天正式開幕。折扣只在 D1 生效，D2 起恢復原價。","T423":"五折（50%）","T424":"小杯原價的 50%","T425":"八折（80%）","T426":"小杯原價的 80%","T427":"不打折","T428":"維持原價","T429":"貸款申請與還款","T430":"目前等級最高額度","T431":"目前未償債務","T432":"尚可申請額度","T433":"每期利息","T434":"5%（複利）","T435":"申請貸款金額（LT）","T436":"不可超過目前尚可申請額度。","T437":"申請貸款","T438":"每期收取本利和比例","T439":"1.5%","T440":"12.5%","T441":"每 30 日先計入 5% 利息，再按此比例收取本利和。不可提前還款。","T442":"下一期預估收取金額","T443":"尚無貸款","T444":"有未償還貸款時，依目前比例估算。","T445":"I/O","T446":"南橋","A16":"輸入申請金額","A0":"遊戲狀態","A1":"貨幣","A2":"活力","A3":"等級與經驗","A4":"風評","A5":"通知適配區","A6":"顧客即將離店提示","A7":"聲音設定","A8":"30","A9":"輸入 help 查看指令","A10":"關閉","A11":"成就分類","A12":"簡餐原料卡背","A13":"咖啡豆圖案","A14":"智控電腦機殼外觀","A15":"主機板硬體配置","T447":"特殊顧客","T448":"客製化製作","T449":"客製化製作界面","T450":"初春祭","T451":"知道了","T453":"用電設備","T454":"智慧點餐機","T455":"燈泡","T456":"每日總耗電","T457":"每日電費","T458":"每日電費＝設備總耗電瓦數 × 8 LT；擴店每次增加 5 個燈泡。","T459":"電費結算","T460":"本期累計電費","T461":"下次結算日","T462":"店面智控"});
+const DisplayText = Object.freeze({
+  setText(target, value) {
+    if (!target) return;
+    target.textContent = value == null ? '' : String(value);
+  },
+  setHTML(target, value) {
+    if (!target) return;
+    target.innerHTML = value == null ? '' : String(value);
+  },
+  applyStatic(root = document) {
+    root.querySelectorAll('[data-display-text]').forEach(target => {
+      const key = target.getAttribute('data-display-text');
+      if (Object.prototype.hasOwnProperty.call(STATIC_DISPLAY_TEXT, key)) {
+        this.setText(target, STATIC_DISPLAY_TEXT[key]);
+      }
+    });
+    for (const attr of ['aria-label','placeholder','title','alt']) {
+      root.querySelectorAll(`[data-display-attr-${attr}]`).forEach(target => {
+        const key = target.getAttribute(`data-display-attr-${attr}`);
+        if (Object.prototype.hasOwnProperty.call(STATIC_DISPLAY_TEXT, key)) {
+          target.setAttribute(attr, STATIC_DISPLAY_TEXT[key]);
+        }
+      });
+    }
+  }
+});
+const NotificationSlot = (() => {
+  const queue=[];
+  let active=false,lastMessage='',lastAt=0;
+  function showNext(){
+    if(!queue.length){active=false;return;}
+    active=true;
+    requestVisual('noticeSlot.show',queue.shift().slice(0,32));
+    ScheduleSystem.scheduleReal(()=>{
+      requestVisual('noticeSlot.clear');
+      if(queue.length)showNext();
+      else active=false;
+    },2200);
+  }
+  function enqueue(message){
+    const text=String(message??'').trim();
+    if(!text)return false;
+    const now=TimeSystem.getRealTime();
+    if(text===lastMessage&&now-lastAt<1800)return false;
+    lastMessage=text;lastAt=now;
+    queue.push(text);
+    if(!active)showNext();
+    return true;
+  }
+  return Object.freeze({enqueue});
+})();
+window.LMcafeDisplayText = DisplayText;
+DisplayText.applyStatic(document);
+const integerize = (value, mode='round') => {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 0;
+  if (mode === 'floor') return Math.floor(number);
+  if (mode === 'ceil') return Math.ceil(number);
+  return Math.round(number);
+};
+const moneyText = (n, unit='') => `${integerize((Number(n) + Number.EPSILON) || 0).toLocaleString('en-US')}${unit}`;
+const threshold = level => 50 * level * (level + 1);
+const levelFor = ep => {
+  let low = 0, high = 100000;
+  while (low < high) {
+    const mid = integerize((low + high) / 2,'ceil');
+    if (ep >= threshold(mid)) low = mid; else high = mid - 1;
+  }
+  return low;
+};
+const energyLimit = level => 30 + 10 * integerize(level / 5,'floor');
+const price = size => {
+  size=cupId(size)||size; const base = CUP_PRICE[size];
+  return base === undefined ? null : base * (size === 'CUP-0' ? state.discount : 1);
+};
+function longRepGrade(value) {
+  const n = Number(value) || 0;
+  if (n <= -41) return 'F'; if (n <= -31) return 'E'; if (n <= -21) return 'D';
+  if (n <= -11) return 'C'; if (n <= 10) return 'B'; if (n <= 20) return 'A';
+  if (n <= 30) return 'A+'; if (n <= 40) return 'S-'; if (n <= 50) return 'S'; return 'S+';
+}
+function applyCompletedCustomerReputation(size, beanGrade) {
+  state.shortRep += 1;
+  if (CUP_IDS.includes(cupId(size)||size)) {
+    const actual = Number(price(size));
+    const original = CUP_PRICE[size];
+    if (actual < original) state.shortRep += 1;
+    else if (actual > original) state.shortRep -= 1;
+  }
+  state.longRep += LONG_REP_CHANGE[beanGrade] ?? 0;
+}
+function applyServiceFeeReputation(customer) {
+  if (!Object.prototype.hasOwnProperty.call(customer, 'serviceFeeCharged')) return;
+  const fee = Number(customer.serviceFeeCharged);
+  state.shortRep += SERVICE_FEE_REP[fee] ?? 0;
+}
+function waitProgress(arrivedFrame, now = TimeSystem.getGameFrame()) {
+  const elapsed = Math.max(0, now - (Number(arrivedFrame) || now));
+  return {remaining:Math.max(0, CUSTOMER_WAIT_FRAMES - elapsed), percent:Math.min(100, elapsed / CUSTOMER_WAIT_FRAMES * 100)};
+}
+const IMPORTANT_NOTICE_RE = /(重要|不足|解鎖|升級|進入 D\d+|結算：|擴店|貸款定期收取|限定原料抽取|開幕折扣|劇情|事件|完成顧客需求|營業日|已儲存|已讀取|匯入成功|購買成功|錯誤)/;
+function addNotice(type, message, day = state.day) {
+  if (!IMPORTANT_NOTICE_RE.test(message)) return;
+  if (!Array.isArray(state.noticeLog)) state.noticeLog = [];
+  const key = `${type}|${day}|${message}`;
+  if (state.noticeLog.some(item => item.key === key)) return;
+  state.noticeLog.unshift({key,type,day,message,at:TimeSystem.getRealTime()});
+  if (state.noticeLog.length > 100) state.noticeLog.length = 100;
+  requestVisual('noticeLog');
+}
+// 唯一事件區｜事件資料、特殊顧客與 D1 開幕事件
+const SPECIAL_FESTIVAL_INGREDIENTS=Object.freeze([
+  Object.freeze({id:'sakuraPetal',name:'櫻花花瓣',color:'#f3a9c7'}),
+  Object.freeze({id:'sakuraHoney',name:'櫻花蜜',color:'#e8bd62'}),
+  Object.freeze({id:'peachJuice',name:'桃子汁',color:'#e98978'}),
+  Object.freeze({id:'willowLeaf',name:'柳葉',color:'#76a987'}),
+  Object.freeze({id:'springCoffee',name:'春季限定咖啡',color:'#80543c'})
+]);
+const SPECIAL_RANDOM_INGREDIENTS=Object.freeze(['sakuraPetal','sakuraHoney','peachJuice','willowLeaf']);
+function createSpecialCustomer(){
+  const pool=[...SPECIAL_RANDOM_INGREDIENTS],randomPair=[];
+  while(randomPair.length<2){const index=Math.floor(Math.random()*pool.length);randomPair.push(pool.splice(index,1)[0]);}
+  return {id:state.nextCustomerId++,kind:'special',requiredIngredients:['springCoffee',...randomPair],selectedIngredients:[]};
+}
+const EVENT_DEFINITIONS = Object.freeze({
+  1:Object.freeze({day:15,name:'初春祭',options:Object.freeze([{label:'知道了'}])})
+});
+function chooseEventOption(index){
+  const option=EVENT_DEFINITIONS[eventId]?.options[Number(index)];
+  if(!option)return false;
+  requestVisual('dialog.close','eventDialog');
+  return true;
+}
+function toggleSpecialCustomerIngredient(ingredientId){
+  const customer=state.specialCustomer;
+  if(!customer||!SPECIAL_FESTIVAL_INGREDIENTS.some(item=>item.id===ingredientId))return false;
+  const selected=customer.selectedIngredients||[];
+  customer.selectedIngredients=selected.includes(ingredientId)?selected.filter(id=>id!==ingredientId):[...selected,ingredientId];
+  requestVisual('customProduction');
+  return true;
+}
+function makeSpecialCustomerOrder(){
+  const customer=state.specialCustomer;
+  if(!customer)return false;
+  const requested=[...customer.requiredIngredients].sort();
+  const selected=[...(customer.selectedIngredients||[])].sort();
+  const success=requested.length===selected.length&&requested.every((id,index)=>id===selected[index]);
+  if(!success){
+    DisplayText.notify('客製化製作失敗，加入的原料與顧客需求不同。');
+    DisplayText.record('初春祭特殊顧客客製化製作失敗。');
+    return false;
+  }
+  const memberId=state.nextCustomerId++;
+  state.memberCustomers.push({id:memberId,tier:'bronze'});
+  state.specialCustomer=null;
+  DisplayText.notify('客製化製作成功，獲得一位青銅級會員顧客。');
+  DisplayText.record('完成初春祭特殊顧客需求，獲得一位青銅級會員顧客。');
+  requestVisual('game');
+  requestVisual('customProduction');
+  return true;
+}
+function activateDayEvent(){
+  const activeId=Number(Object.keys(EVENT_DEFINITIONS).find(id=>EVENT_DEFINITIONS[id].day===state.day)||0);
+  if(!activeId){eventId=0;return false;}
+  const isNewEvent=eventId!==activeId;
+  eventId=activeId;
+  if(eventId===1&&!state.specialCustomer)state.specialCustomer=createSpecialCustomer();
+  requestVisual('customers');
+  if(isNewEvent)requestVisual('event.show');
+  return true;
+}
+function chooseOpeningDiscount(choice, multiplier, message) {
+  if (state.day !== 1 || state.d1Choice !== null) return;
+  state.d1Choice = choice;
+  state.discount = multiplier;
+  record(message);
+  const dialog = $('openingDiscountDialog');
+  if (dialog?.open) requestVisual('dialog.close', dialog);
+  requestVisual('game');
+  notify(`D1 開幕折扣已套用：${choice === 'half' ? '五折' : choice === 'eighty' ? '八折' : '不打折'}。`);
+  BeanUnlockSystem.announce(['BEAN-0','BEAN-1','BEAN-2']);
+}
+function openingEvent() {
+  if (state.day !== 1 || state.d1Choice !== null) return;
+  const dialog = $('openingDiscountDialog');
+  if (dialog && !dialog.open) requestVisual('dialog.open', dialog);
+}
+function notify(message) {
+  const text=String(message??'').trim();
+  if(!text)return false;
+  addNotice('通知',text);
+  NotificationSlot.enqueue(text);
+  return true;
+}
+function record(message,day=state.day) {
+  const text=String(message??'').trim();
+  if(!text)return false;
+  addNotice(/劇情|事件|顧客到店|開幕|抽取|結算|擴店|貸款/.test(text)?'事件':'紀錄',text,day);
+  return true;
+}
+function openSpecialCustomerProduction(id){
+  const customer=state.specialCustomer;
+  if(!customer||customer.id!==id)return false;
+  requestVisual('feature.show','customProductionView','客製化製作');
+  return true;
+}
+// 唯一咖啡豆解鎖區
+function normalizeBeanUnlockState(target=state){
+  const known = Array.isArray(target.beanUnlockNotified) ? target.beanUnlockNotified : [];
+  target.beanUnlockNotified = [...new Set(known.filter(id=>BEANS.includes(id)))];
+  return target.beanUnlockNotified;
+}
+const BeanUnlockSystem = Object.freeze({
+  announce(grades){
+    normalizeBeanUnlockState(state);
+    const candidates = [...new Set((Array.isArray(grades)?grades:[]).map(beanId).filter(Boolean))]
+      .filter(id=>LevelSystem.isUnlocked('bean',id));
+    const newlyUnlocked = candidates.filter(id=>!state.beanUnlockNotified.includes(id));
+    if(!newlyUnlocked.length) return [];
+    state.beanUnlockNotified.push(...newlyUnlocked);
+    const labels = newlyUnlocked.map(id=>`${BEAN_GRADE[id]} 級`).join('、');
+    const message = `新咖啡豆已解鎖：${labels}。`;
+    ScheduleSystem.scheduleReal(()=>notify(message), 100);
+    return newlyUnlocked;
+  },
+  getNotified(){ return [...normalizeBeanUnlockState(state)]; }
+});
+// 唯一日期與天氣區
+function calendarInfo(day=state.day){
+  const n=Math.max(1,integerize(Number(day)||1,'floor'));
+  const year=integerize((n-1)/360,'floor')+1;
+  const dayOfYear=((n-1)%360)+1;
+  const seasonIndex=integerize((dayOfYear-1)/90,'floor');
+  const seasons=['春季','夏季','秋季','冬季'];
+  const seasonDay=((dayOfYear-1)%90)+1;
+  return {year,dayOfYear,seasonIndex,season:seasons[seasonIndex],seasonDay};
+}
+function rollOrdinaryWeather(){
+  const {seasonIndex}=calendarInfo();
+  const sunny=[.50,.60,.50,.40][seasonIndex];
+  const cloudy=(1-sunny)/2;
+  const r=Math.random();
+  state.weather=r<sunny?'晴天':r<sunny+cloudy?'陰天':'雨天';
+  state.weatherDay=state.day;
+}
+// 唯一等級系統區
+const LEVEL_REQUIREMENTS = Object.freeze({
+  bean:Object.freeze({"BEAN-0":0,"BEAN-1":0,"BEAN-2":0,"BEAN-3":3,"BEAN-4":6,"BEAN-5":9,"BEAN-6":12,"BEAN-7":15,"BEAN-8":18,"BEAN-9":21,"BEAN-10":24,"BEAN-11":27,"BEAN-12":30,"BEAN-13":33}),
+  cup:Object.freeze({"CUP-0":0,"CUP-1":4,"CUP-2":8,"CUP-3":12}),
+  milk:5, indoor:5, expansion:5, indoorCups:5, serviceFee:5, mealLimit:5, priceAdjustment:2, robot:20
+});
+const LevelSystem = Object.freeze({
+  required(type,id=null){const rule=LEVEL_REQUIREMENTS[type];return rule&&typeof rule==='object'?(rule[id]??Infinity):(Number(rule)||0);},
+  isUnlocked(type,id=null,level=state.level){return Number(level)>=this.required(type,id);}
+});
+function updateLevel(previousLevel = state.level, grantLevelRewards = true, silent = false) {
+  state.level = levelFor(state.ep);
+  if (state.level !== previousLevel) state.ep = threshold(state.level);
+  state.maxEnergy = energyLimit(state.level);
+  if (!state.energyInfinite) state.energy = Math.min(state.energy, state.maxEnergy);
+  if (state.level > previousLevel) {
+    const newlyUnlockedBeans = BEANS.filter(id => LevelSystem.required('bean',id)>0 && previousLevel < LevelSystem.required('bean',id) && LevelSystem.isUnlocked('bean',id));
+    if (grantLevelRewards) {
+      const gainedLevels = state.level - previousLevel;
+      state.gl = Math.min(INPUT_LIMITS.money, (Number(state.gl)||0) + gainedLevels * 5);
+      if(!silent){record(`等級提升：LV${previousLevel} → LV${state.level}，獲得 ${gainedLevels*5} GL。`);notify(`升級！目前 LV${state.level}`);}
+    }
+    if (!silent && newlyUnlockedBeans.length) BeanUnlockSystem.announce(newlyUnlockedBeans);
+  }
+  if (LevelSystem.isUnlocked('indoor') !== LevelSystem.isUnlocked('indoor',null,previousLevel)) scheduleIndoorArrival();
+  checkAchievementUnlocks(silent);
+}
+// 唯一商店區｜商品購買與補貨
+function buyStock(type,key){
+  let cost,description,apply;
+  if(type==='bean'){
+    key=beanId(key);if(!key||!(key in BEAN_COST))return false;
+    const unlock=LevelSystem.required('bean',key);
+    if(!LevelSystem.isUnlocked('bean',key))return notify(`${BEAN_GRADE[key]} 級咖啡豆需 LV${unlock} 解鎖。`);
+    if(BEAN_GACHA_ONLY.has(key))return notify(`${BEAN_GRADE[key]} 級咖啡豆為抽卡限定，不能直接購買。`);
+    cost=BEAN_COST[key];description=`${BEAN_GRADE[key]} 級咖啡豆 1kg`;apply=()=>state.beans[key]+=1000;
+  }else if(type==='cup'){
+    key=cupId(key);if(!key||!(key in CUP_COST))return false;
+    if(!LevelSystem.isUnlocked('cup',key))return notify(`${CUP_LABEL[key]}需 LV${LevelSystem.required('cup',key)} 解鎖。`);
+    cost=CUP_COST[key];description=`${CUP_LABEL[key]}外帶杯 100 個`;apply=()=>state.cups[key]+=100;
+  }else if(type==='milk'){
+    if(!LevelSystem.isUnlocked('milk'))return notify('牛奶原料需 LV5 解鎖。');
+    const item=MILK_INFO[key];if(!item)return false;
+    cost=item.cost;description=`${item.label} ${item.pack}${item.unit}`;apply=()=>state.milkStock[key]+=item.pack;
+  }else if(type==='indoorCup'){
+    if(!LevelSystem.isUnlocked('indoorCups'))return notify('內用杯需 LV5 解鎖。');
+    cost=1000;description='';apply=()=>state.indoorCups+=10;
+  }else return false;
+  return purchase(cost,description,apply,type==='indoorCup'?'購買內用杯 10 個（1,000 LT）。':null,type!=='indoorCup');
+}
+function getExpansionDetails(count=state.expansionCount){
+  const index=Math.max(0,Math.min(EXPANSION_COSTS.length,integerize(Number(count)||0,'floor')));
+  return {count:index,cost:EXPANSION_COSTS[index]??null,seats:index===0?15:20,rate:index===0?1:0.8*Math.pow(0.9,index-1),rateFactor:index===0?0.8:0.9,maxed:index>=EXPANSION_COSTS.length};
+}
+function purchase(cost, description, apply, recordText=null, showNotice=true) {
+  if (state.money < cost) return notify('財富值不足。');
+  state.money -= cost;
+  state.spend += cost;
+  apply();
+  record(recordText||`採購：${description}（${moneyText(cost)} LT）。`);
+  if(showNotice)notify('購買完成。');
+  requestVisual('game');
+}
+function expandShop(){
+  if(!LevelSystem.isUnlocked('expansion'))return notify('擴店功能需 LV5 解鎖。');
+  const details=getExpansionDetails();
+  if(details.maxed)return notify('店面已完全擴建。');
+  if(state.money<details.cost)return notify(`財富值不足，需要 ${moneyText(details.cost)} LT。`);
+  state.money-=details.cost;
+  state.spend+=details.cost;
+  state.expansionCount=details.count+1;
+  state.seats+=details.seats;
+  state.devices.light=(Number(state.devices.light)||0)+5;
+  record(`完成第${state.expansionCount}次擴店：支出 ${moneyText(details.cost)} LT，座位增加 ${details.seats} 個，室內客人到達速率套用 ×${details.rateFactor.toFixed(1)}。`);
+  requestVisual('game');
+  notify(`第${state.expansionCount}次擴店完成。`);
+  if(indoorTotalFrames!==null)cancelIndoorArrival();
+  scheduleIndoorArrival();
+}
+function setServiceFee(value){
+  if(!LevelSystem.isUnlocked('serviceFee')||!state.expansionCount)return notify('室內服務費需 LV5 並完成擴店後才能設定。');
+  const fee=Number(value);
+  if(!Object.hasOwn(SERVICE_FEE_REP,fee))return notify('服務費只能設定為 0%～30%，每 5% 一級。');
+  state.serviceFee=fee;
+  requestVisual('game');
+  notify(`室內服務費已套用：${state.serviceFee}%。`);
+}
+function setMealLimit(value){
+  if(!LevelSystem.isUnlocked('mealLimit')||!state.expansionCount)return notify('用餐時間限制需 LV5 並完成擴店後才能設定。');
+  const limit=Number(value);
+  if(!Number.isSafeInteger(limit)||limit<5||limit>120)return notify('用餐時間上限需為 5～120 秒。');
+  state.mealLimit=limit;
+  requestVisual('game');
+  notify(`用餐時間上限已設定為 ${limit} 秒。`);
+}
+let activeShopCategory='';
+function getShopDisplayData(category=activeShopCategory,sourceState=visualState){
+  if(!category)category=activeShopCategory;
+  const rows=[];
+  const add=(title,detail,price,button,disabled=false,action='',actionKey=null)=>rows.push({title,detail,price,button,disabled,action,actionKey});
+  if(category==='beans'){
+    BEANS.filter(grade=>!BEAN_GACHA_ONLY.has(grade)).forEach(grade=>{
+      const unlock=LevelSystem.required('bean',grade),locked=!LevelSystem.isUnlocked('bean',grade,sourceState.level);
+      add(`${visualState.beanGrades[grade]} 級咖啡豆 · 1 kg`,`${locked?`LV${unlock} 解鎖`:'已解鎖'}`,`${moneyText(BEAN_COST[grade])} LT`,locked?`需 LV${unlock}`:'購買',locked,'bean',grade);
+    });
+  }else if(category==='cups'){
+    CUP_IDS.forEach(size=>{const locked=!LevelSystem.isUnlocked('cup',size,sourceState.level);add(`${CUP_LABEL[size]}外帶杯 · 100 個`,locked?`LV${LevelSystem.required('cup',size)} 解鎖`:'已解鎖',`${moneyText(CUP_COST[size])} LT`,locked?`需 LV${LevelSystem.required('cup',size)}`:'購買',locked,'cup',size);});
+  }else if(category==='milk'){
+    Object.entries(MILK_INFO).forEach(([type,item])=>{add(`${item.label} · ${item.pack}${item.unit}`,'LV5 開放',`${moneyText(item.cost)} LT`,!LevelSystem.isUnlocked('milk',null,sourceState.level)?'需 LV5':'購買',!LevelSystem.isUnlocked('milk',null,sourceState.level),'milk',type);});
+  }else if(category==='decor'){
+    add('店內裝潢','功能暫停中','','未開放',false,'decor');
+  }else if(category==='robot'){
+    const locked=!LevelSystem.isUnlocked('robot',null,sourceState.level);
+    add('基礎機器人',locked?`LV${LevelSystem.required('robot')} 解鎖`:'可購買並自動服務顧客',`${moneyText(ROBOT_BASE_COST)} LT`,locked?'需 LV20':'購買',locked||sourceState.money<ROBOT_BASE_COST,'robot');
+  }
+  return {category,rows};
+}
+// 唯一顧客區｜顧客查詢、外帶與內用
+function findCustomer(id, channel=null, waitingOnly=false){
+  return state.customers.find(customer=>customer.id===id && (!channel || customer.channel===channel) && (!waitingOnly || customer.status==='waiting'))||null;
+}
+function chooseCustomerCup() {
+  const entries = CUP_IDS.map(size => {
+    const unlock=LevelSystem.required('cup',size);
+    return {size,weight:LevelSystem.isUnlocked('cup',size)?CUP_WEIGHT_FACTOR[size]*(state.level-unlock+1):0};
+  }).filter(x => x.weight > 0);
+  const total = entries.reduce((sum, item) => sum + item.weight, 0);
+  if (total <= 0) return 'CUP-0';
+  let roll = Math.random() * total;
+  for (const item of entries) {
+    roll -= item.weight;
+    if (roll < 0) return item.size;
+  }
+  return entries[entries.length - 1].size;
+}
+function createCustomer(channel){
+  if(!['takeout','indoor'].includes(channel))return null;
+  const kind=LevelSystem.isUnlocked('milk')&&Math.random()<0.25?'milk':'regular';
+  const size=kind==='milk'?'CUP-0':chooseCustomerCup();
+  const customer={id:state.nextCustomerId++,channel,kind,size,status:'waiting',arrivedFrame:TimeSystem.getGameFrame(),createdSeq:state.nextCustomerSequence++};
+  if(channel==='indoor')Object.assign(customer,{mealDurationFrames:0,mealStartedFrame:0});
+  state.customers.push(customer);
+  record(`${channel==='indoor'?'內用顧客':'顧客'} #${customer.id} 到店，提出${kind==='milk'?'牛奶咖啡':CUP_LABEL[size]+'咖啡'}需求。`);
+  return customer;
+}
+let takeoutDepartureTask = null;
+function scheduleTakeoutDepartureCheck(){
+  if(takeoutDepartureTask || !state.customers.some(customer=>customer.channel==='takeout'&&customer.status==='waiting'))return;
+  takeoutDepartureTask=ScheduleSystem.scheduleGameFrames(1,processTakeoutDepartures);
+}
+function processTakeoutDepartures() {
+  takeoutDepartureTask=null;
+  const now=TimeSystem.getGameFrame(),departed=[];
+  state.customers=state.customers.filter(customer=>{
+    if(customer.channel!=='takeout' || display.wait.remaining>0)return true;
+    departed.push(customer);return false;
+  });
+  if(departed.length){departed.forEach(customer=>record(`外帶顧客 #${customer.id} 等待時間到，已離店。`));requestVisual('customers');}
+  scheduleTakeoutDepartureCheck();
+}
+let customerStartedFrame = 0;
+let customerTotalDelayFrames = null;
+let customerArrivalTask = null;
+function scheduleCustomerArrival() {
+  if (customerArrivalTask || customerTotalDelayFrames !== null) return;
+  customerTotalDelayFrames = integerize(Math.random() * 20,'floor');
+  customerStartedFrame = TimeSystem.getGameFrame();
+  customerArrivalTask=ScheduleSystem.scheduleGameFrames(1,tickCustomerArrival);
+}
+function tickCustomerArrival() {
+  customerArrivalTask=null;
+  if (customerTotalDelayFrames === null) return;
+  const elapsed = Math.max(0, TimeSystem.getGameFrame() - customerStartedFrame);
+  const remaining = Math.max(0, customerTotalDelayFrames - elapsed);
+  if (remaining > 0) {
+    customerArrivalTask=ScheduleSystem.scheduleGameFrames(1,tickCustomerArrival);
+    return;
+  }
+  customerStartedFrame = 0;
+  customerTotalDelayFrames = null;
+  createCustomer('takeout');
+  requestVisual('customers');
+  scheduleTakeoutDepartureCheck();
+  ensureRobotWorkScheduled();
+  scheduleCustomerArrival();
+}
+let indoorElapsedFrames = 0;
+let indoorTotalFrames = null;
+let indoorArrivalTask = null;
+function getIndoorCapacity(sourceState=state){
+  const occupied=(sourceState.customers||[]).reduce((count,customer)=>count+(customer.channel==='indoor'?1:0),0);
+  return {occupied,freeSeats:Math.max(0,sourceState.seats-occupied),freeCups:Math.max(0,sourceState.indoorCups-occupied)};
+}
+function cancelIndoorArrival(){
+  if(indoorArrivalTask)ScheduleSystem.cancelGameSchedule(indoorArrivalTask);
+  indoorArrivalTask=null;
+  indoorTotalFrames=null;
+  indoorElapsedFrames=0;
+}
+function scheduleIndoorArrival(){
+  if(!LevelSystem.isUnlocked('indoor')){cancelIndoorArrival();requestVisual('indoorArrivalState',{progress:0,text:'LV5 解鎖內用'});return;}
+  if(indoorArrivalTask||indoorTotalFrames!==null)return;
+  const rateMultiplier=getExpansionDetails().rate;
+  indoorTotalFrames=integerize((50+integerize(Math.random()*50,'floor'))/rateMultiplier,'ceil');indoorElapsedFrames=0;
+  requestVisual('indoorArrivalState',{progress:0,text:`${integerize(indoorTotalFrames/10,'ceil')} 秒`});
+  indoorArrivalTask=ScheduleSystem.scheduleGameFrames(1,tickIndoorArrival);
+}
+function tickIndoorArrival(){
+  indoorArrivalTask=null;
+  if(indoorTotalFrames===null)return;
+  const capacity=getIndoorCapacity();
+  const available=LevelSystem.isUnlocked('indoor')&&capacity.freeSeats>0&&capacity.freeCups>0;
+  if(available)indoorElapsedFrames=Math.min(indoorTotalFrames,indoorElapsedFrames+1);else indoorElapsedFrames=Math.min(Math.max(0,indoorTotalFrames-1),indoorElapsedFrames+1);
+  const pct=!available&&indoorElapsedFrames>=indoorTotalFrames-1?99:Math.min(99,indoorElapsedFrames/indoorTotalFrames*100);
+  requestVisual('indoorArrivalState',{progress:pct,text:available?`${integerize(Math.max(0,indoorTotalFrames-indoorElapsedFrames)/10,'ceil')} 秒`:'等待座位／內用杯（99%）'});
+  if(indoorElapsedFrames>=indoorTotalFrames&&available){
+    indoorTotalFrames=null;indoorElapsedFrames=0;createCustomer('indoor');
+    requestVisual('game');
+    ensureRobotWorkScheduled();
+    scheduleIndoorArrival();
+  }else{
+    indoorArrivalTask=ScheduleSystem.scheduleGameFrames(1,tickIndoorArrival);
+  }
+}
+function tickIndoorMeal(customerId){
+  const customer=findCustomer(customerId,'indoor');
+  if(!customer||customer.status!=='eating')return;
+  const elapsed=Math.max(0,TimeSystem.getGameFrame()-customer.mealStartedFrame);
+  const elapsedPenalty=integerize(elapsed/50,'floor'),recorded=Number(customer.mealPenaltyTicks)||0;
+  if(elapsedPenalty>recorded){state.shortRep-=elapsedPenalty-recorded;customer.mealPenaltyTicks=elapsedPenalty;}
+  if(elapsed>=customer.mealDurationFrames){
+    applyServiceFeeReputation(customer);
+    record(`內用顧客 #${customer.id} 用餐完畢並離店。`);
+    state.customers=state.customers.filter(item=>item!==customer);
+    requestVisual('game');
+    return;
+  }
+  requestVisual('customers');
+  scheduleIndoorMeal(customer);
+}
+// 唯一製作區｜玩家與機器人共用同一製作流程
+function getCustomerCoffeePlan(customer, beanGrade, milkType, sourceState=state) {
+  beanGrade=beanId(beanGrade)||beanGrade;
+  if(!customer || customer.status!=='waiting') return {error:'這位顧客已不存在或不再等待製作。',missingMaterials:[]};
+  const channel=customer.channel, isIndoor=channel==='indoor', isMilk=customer.kind==='milk';
+  if(!['takeout','indoor'].includes(channel)) return {error:'顧客類型無效。',missingMaterials:[]};
+  if(isMilk && !LevelSystem.isUnlocked('milk')) return {error:'牛奶咖啡需 LV5 解鎖。',missingMaterials:[]};
+  if(!BEANS.includes(beanGrade) || !LevelSystem.isUnlocked('bean',beanGrade)) return {error:'咖啡豆等級尚未解鎖。',missingMaterials:[]};
+  let beansNeeded,energyNeeded,gainedEP,earned,milkItem=null,cupSize=null;
+  if(isMilk){
+    milkItem=MILK_INFO[milkType];
+    if(!milkItem) return {error:'牛奶原料選擇無效。',missingMaterials:[]};
+    beansNeeded=15;energyNeeded=1;gainedEP=16;
+    earned=integerize(55*(isIndoor?1+(Number(sourceState.serviceFee)||0)/100:1));
+  }else{
+    const size=customer.size;
+    if(!(size in CUP_COST)) return {error:'杯型無效。',missingMaterials:[]};
+    if(!LevelSystem.isUnlocked('cup',size)) return {error:`${CUP_LABEL[size]}需 LV${LevelSystem.required('cup',size)} 解鎖。`,missingMaterials:[]};
+    const recipe=COFFEE_RECIPE[size];beansNeeded=recipe.beans;energyNeeded=recipe.energy;gainedEP=recipe.ep;
+    earned=integerize(price(size)*(isIndoor?1+(Number(sourceState.serviceFee)||0)/100:1));
+  }
+  if(!isIndoor)cupSize=isMilk?'CUP-0':customer.size;
+  const missingMilk=isMilk&&(sourceState.milkStock[milkType]||0)<milkItem.use;
+  const missingBeans=(sourceState.beans[beanGrade]||0)<beansNeeded;
+  const missingCup=!isIndoor&&(sourceState.cups[cupSize]||0)<1;
+  const missingMaterials=[];
+  if(missingBeans)missingMaterials.push((BEAN_GRADE[beanGrade]||'所選')+'級咖啡豆');
+  if(missingMilk)missingMaterials.push(milkItem.label);
+  if(missingCup)missingMaterials.push(CUP_LABEL[cupSize]+'外帶杯');
+  const error=missingMilk?`${milkItem.label}庫存不足。`
+    :!sourceState.energyInfinite&&sourceState.energy<energyNeeded?'活力不足。'
+    :missingBeans?`${BEAN_GRADE[beanGrade]} 級豆不足。`
+    :missingCup?`${CUP_LABEL[cupSize]}外帶杯不足。`:null;
+  if(error)return {error,missingMaterials};
+  return {channel,isIndoor,isMilk,beanGrade,beansNeeded,energyNeeded,gainedEP,earned,milkItem,cupSize,milkType,missingMaterials};
+}
+function makeCustomerCoffee(customerId, beanGrade=state.selectedBean, milkType=state.selectedMilk, silent=false) {
+  const customer=findCustomer(customerId);
+  const plan=getCustomerCoffeePlan(customer,beanGrade,milkType);
+  if(plan.error) { if(!silent) notify(plan.error,customer?.channel==='indoor'?'indoor':'takeout'); return false; }
+  const {channel,isIndoor,isMilk,beansNeeded,energyNeeded,gainedEP,earned,milkItem,cupSize}=plan;
+  const oldLevel=state.level;
+  state.beans[plan.beanGrade]-=beansNeeded;
+  if(milkItem) state.milkStock[milkType]-=milkItem.use;
+  if(cupSize) state.cups[cupSize]--;
+  if(!state.energyInfinite) state.energy-=energyNeeded;
+  cancelRobotJobsForCustomer(channel,customerId);
+  state.money+=earned;state.income+=earned;state.ep+=gainedEP;
+  applyCompletedCustomerReputation(isMilk?null:customer.size,plan.beanGrade);
+  if(isIndoor){
+    customer.serviceFeeCharged=Number(state.serviceFee)||0;
+    customer.status='eating';
+    const maxMealFrames=Math.max(50,Math.min(120,Number(state.mealLimit)||30)*10);customer.mealDurationFrames=50+integerize(Math.random()*Math.max(1,maxMealFrames-50),'floor');
+    customer.mealPenaltyTicks=0;customer.mealStartedFrame=TimeSystem.getGameFrame();
+    ScheduleSystem.scheduleGameFrames(1,()=>tickIndoorMeal(customer.id));
+  }else{
+    state.customers=state.customers.filter(item=>item!==customer);
+  }
+  const product=isMilk?'牛奶咖啡':`${visualState.cupLabels[customer.size]}咖啡`;
+  if(!silent) record(`完成${isIndoor?'內用':''}顧客 #${customerId} 的${product}需求，收入 ${moneyText(earned)} LT，獲得 ${gainedEP} EP。`);
+  updateLevel(oldLevel,true,silent);requestVisual('game');
+  if(!state.energyInfinite && state.energy===0) advanceDay();
+}
+function makeCoffee(size, customerId, beanGrade) {
+  const customer=findCustomer(customerId,'takeout',true);
+  if(!customer) return notify('這筆顧客需求已不存在。');
+  if(customer.kind==='milk' || customer.size!==cupId(size)) return notify('顧客需求品項不符，請重新確認。');
+  return makeCustomerCoffee(customerId,beanGrade,state.selectedMilk);
+}
+function selectBean(value){
+  const id=beanId(value);
+  if(!id||!LevelSystem.isUnlocked('bean',id))return notify('此咖啡豆等級尚未解鎖。');
+  state.selectedBean=id;
+  requestVisual('game');
+  notify(`共用咖啡豆已選為 ${BEAN_GRADE[id]} 級，後續顧客需求製作將使用此原料。`);
+  return true;
+}
+function selectMilk(value){
+  if(!LevelSystem.isUnlocked('milk'))return notify('牛奶咖啡需 LV5 解鎖。');
+  if(!MILK_INFO[value])return false;
+  state.selectedMilk=value;
+  requestVisual('selectedMilk',MILK_INFO[value].label||'鮮乳');
+  notify(`共用牛奶原料已選為${MILK_INFO[value].label||'鮮乳'}。`);
+  return true;
+}
+// 唯一機器人區｜接單與工作管理
+function buyRobot(){
+  if(!LevelSystem.isUnlocked('robot'))return notify(`機器人需 LV${LevelSystem.required('robot')} 解鎖。`);
+  purchase(ROBOT_BASE_COST,'基礎機器人',()=>{
+    if(!Array.isArray(state.robotEmployees))state.robotEmployees=[];
+    const id=window.LMcafeAPI['02']['ID 建立/建立新 ID']('BOT');
+    window.LMcafeAPI['02']['ID 登記/登記 ID'](id);
+    state.robotEmployees.push({id,job:null});
+  });
+  requestVisual('robotManagement');
+  ensureRobotWorkScheduled();
+}
+function listEligibleRobotCustomers(){
+  const candidates=[];
+  for(const customer of state.customers){
+    if(customer.status!=='waiting'||state.robotEmployees.some(robot=>robot.job?.customerId===customer.id&&robot.job?.type===customer.channel))continue;
+    if(!LevelSystem.isUnlocked('robot'))continue;
+    const plan=getCustomerCoffeePlan(customer,state.selectedBean,state.selectedMilk);
+    if(!plan.error)candidates.push({type:customer.channel,id:customer.id,target:customer,choice:{beanGrade:plan.beanGrade,milkType:state.selectedMilk,complexity:plan.isMilk?1.5:1},arrivedFrame:Number(customer.arrivedFrame)||0,createdSeq:Number(customer.createdSeq)||Number(customer.id)||0});
+  }
+  candidates.sort((a,b)=>a.arrivedFrame-b.arrivedFrame || a.createdSeq-b.createdSeq);
+  return candidates;
+}
+function assignIdleRobots(){
+  if(!LevelSystem.isUnlocked('robot') || !state.robotEmployees.length) return false;
+  let changed=false;
+  const robots=[...state.robotEmployees].sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
+  const candidates=listEligibleRobotCustomers();
+  for(const robot of robots){
+    if(robot.job) continue;
+    const next=candidates.shift();
+    if(!next) break;
+    const durationFrames=integerize(next.choice.complexity*40,'ceil');
+    robot.job={type:next.type,customerId:next.id,beanGrade:next.choice.beanGrade,milkType:next.choice.milkType,remainingFrames:durationFrames};
+    changed=true;
+  }
+  return changed;
+}
+function cancelRobotJobsForCustomer(type,id){
+  for(const robot of state.robotEmployees){
+    if(robot.job && robot.job.type===type && robot.job.customerId===id) robot.job=null;
+  }
+}
+let robotWorkTask=null;
+function ensureRobotWorkScheduled(){
+  if(robotWorkTask||!state.robotEmployees.length)return false;
+  const active=state.robotEmployees.some(robot=>!!robot.job)||state.customers.some(customer=>customer.status==='waiting');
+  if(!active)return false;
+  robotWorkTask=ScheduleSystem.scheduleGameFrames(1,tickRobotWork);
+  return true;
+}
+function tickRobotWork(){
+  robotWorkTask=null;
+  const robots=state.robotEmployees;
+  if(!robots.length)return;
+  let changed=false;
+  for(const robot of robots){
+    const job=robot.job;
+    if(!job)continue;
+    const target=findCustomer(job.customerId,job.type,true);
+    if(!target){robot.job=null;changed=true;continue;}
+    job.remainingFrames=Math.max(0,(Number(job.remainingFrames)||0)-1);
+    if(job.remainingFrames>0)continue;
+    robot.job=null;
+    makeCustomerCoffee(target.id,job.beanGrade,job.milkType,true);
+    changed=true;
+  }
+  if(assignIdleRobots())changed=true;
+  if(changed)requestVisual('robotManagement');
+  requestVisual('robotCountdowns');
+  ensureRobotWorkScheduled();
+}
+// 唯一每日推進與結算區
+function advanceDay() {
+  if (timestop) return;
+  if (changingDay) return;
+  changingDay = true;
+  const finishedDay = state.day;
+  const income = state.income;
+  const spend = state.spend;
+  processElectricity();
+  state.day++;
+  rollOrdinaryWeather();
+  eventId=0;
+  state.discount = 1;
+  state.d1Choice = null;
+  if (!state.energyInfinite) state.energy = state.maxEnergy;
+  state.income = 0;
+  state.spend = 0;
+  record(`結算：收入 ${moneyText(income)} LT、支出 ${moneyText(spend)} LT、淨額 ${moneyText(income-spend)} LT。`, finishedDay);
+  notify(`進入 D${state.day}，活力已恢復，折扣已重置。`);
+  if (state.day >= state.loanDue) {
+    if (state.loanBalance > 0) {
+      const interest = integerize(state.loanBalance * 0.05 + Number.EPSILON);
+      const balanceWithInterest = state.loanBalance + interest;
+      const rate = Math.max(1.5, Math.min(12.5, Number(state.loanRate) || 1.5)) / 100;
+      const payment = Math.min(balanceWithInterest, Math.max(1, integerize(balanceWithInterest * rate + Number.EPSILON)));
+      state.money -= payment;
+      state.spend += payment;
+      state.loanBalance = Math.max(0, balanceWithInterest - payment);
+      record(`貸款本期計息 ${moneyText(interest)} LT（5%），按 ${(rate*100).toFixed(1)}% 收取 ${moneyText(payment,' LT')}；剩餘債務 ${moneyText(state.loanBalance,' LT')}。`);
+      if (state.loanBalance <= 0) {
+        state.loanBalance = 0;
+        record('貸款已全部還清。');
+        notify('貸款已全部還清。');
+      }
+    } else {
+      record('貸款週期日（每 30 日）；目前沒有未償還貸款，未扣款。');
+    }
+    state.loanDue += 30;
+  }
+  if (finishedDay >= state.utilityDue) {
+    const bill=Number(state.electricityPeriodCost)||0;
+    state.money-=bill;
+    state.spend+=bill;
+    record(`電費帳單：本期 60 日總額 ${moneyText(bill)} LT，已扣款。`,finishedDay);
+    notify(`60 日電費帳單已結算：${moneyText(bill)} LT。`);
+    state.electricityPeriodCost=0;
+    state.electricityPeriodUsage=0;
+    state.utilityDue+=60;
+  }
+  activateDayEvent();
+  requestVisual('game');
+  changingDay = false;
+}
+// 唯一電力區
+function getDailyElectricityUsage(){
+  const machines=Math.max(0,Number(state.devices?.smartOrderMachine)||0);
+  const lights=Math.max(0,Number(state.devices?.light)||0);
+  return machines*10+lights*40;
+}
+function getDailyElectricityCost(){return getDailyElectricityUsage()*8;}
+function processElectricity(){
+  const usage=getDailyElectricityUsage(),cost=usage*8;
+  state.electricityPeriodUsage=(Number(state.electricityPeriodUsage)||0)+usage;
+  state.electricityTotalUsage=(Number(state.electricityTotalUsage)||0)+usage;
+  state.electricityPeriodCost=(Number(state.electricityPeriodCost)||0)+cost;
+  state.electricityTotalCost=(Number(state.electricityTotalCost)||0)+cost;
+  }
+// 唯一智慧中控與電腦硬體區
+const INITIAL_CONTROL_COMPUTER = Object.freeze([
+  Object.freeze({id:'motherboard',part:'主機板',model:'ABD-HM630',size:'MATX'}),
+  Object.freeze({id:'cpu',part:'CPU',model:'ALH-105v8',cores:4,maxFrequencyGHz:5.1,integratedGPU:Object.freeze({model:'ALH-gp806v6',type:'內顯'})}),
+  Object.freeze({id:'ram0',part:'RAM 0',installed:true,capacityGB:8,type:'DDR4',speedMHz:3200}),
+  Object.freeze({id:'ram1',part:'RAM 1',installed:false}),
+  Object.freeze({id:'pcie0',part:'PCIe 0',installed:false}),
+  Object.freeze({id:'m2-0',part:'M.2 0',installed:true,storageType:'QLC',capacityGB:128}),
+  Object.freeze({id:'southbridge',part:'南橋',installed:true}),
+  Object.freeze({id:'case',part:'機殼',model:'基礎 MATX 機殼',size:'MATX'})
+]);
+function handleComputerSlot(slotId){
+  const item=INITIAL_CONTROL_COMPUTER.find(part=>part.id===slotId);
+  if(!item||item.installed===false)return;
+  requestVisual('controlComputer',slotId);
+}
+// 唯一成就區
+const ACHIEVEMENT_REPUTATION = ['A','A+','S-','S','S+'];
+let achievementCategory = 'all';
+let selectedAchievementId = null;
+const ACHIEVEMENT_MONEY_TARGETS=(()=>{
+  const values=[];
+  for(let step=10000,n=20000;n<=100000;n+=step)values.push(n);
+  for(let step=100000,n=200000;n<=1000000;n+=step)values.push(n);
+  for(let step=1000000,n=2000000;n<=10000000;n+=step)values.push(n);
+  for(let step=10000000,n=20000000;n<=100000000;n+=step)values.push(n);
+  for(let step=100000000,n=200000000;n<=1000000000;n+=step)values.push(n);
+  return Object.freeze(values);
+})();
+function achievementDefinitions(sourceState=state){
+  const list=[];
+  ACHIEVEMENT_MONEY_TARGETS.forEach(value=>{
+    const label=value>=100000000?`${value/100000000}億`:value>=10000?`${value/10000}萬`:moneyText(value);
+    list.push({
+    id:`wealth-${value}`,category:'wealth',icon:'◈',title:`財富累積・${label}`,
+    description:`目前持有 LT 達到 ${moneyText(value)}`,target:value,current:Math.max(0,Number(sourceState.money)||0),unit:'LT'
+    });
+  });
+  ACHIEVEMENT_REPUTATION.forEach((grade,index)=>list.push({
+    id:`reputation-${grade}`,category:'reputation',icon:'♜',title:`長期風評・${grade}`,
+    description:`長期風評提升至 ${grade}`,target:index+1,current:Math.max(0,ACHIEVEMENT_REPUTATION.indexOf(longRepGrade(sourceState.longRep))+1),unit:'級'
+  }));
+  const nextLevel=Math.max(1,Math.floor(Number(sourceState.level)||0)+1);
+  for(let level=1;level<=nextLevel;level++)list.push({
+    id:`level-${level}`,category:'level',icon:'⌃',title:`升級至 LV${level}`,
+    description:`達到 LV${level}`,target:level,current:Math.max(0,Number(sourceState.level)||0),unit:'LV'
+  });
+  return list;
+}
+function checkAchievementUnlocks(silent=false){
+  const defs=achievementDefinitions();
+  const unlocked=state.achievementUnlocked||(state.achievementUnlocked={});
+  for(const category of ['wealth','reputation','level']){
+    const items=defs.filter(item=>item.category===category);
+    for(let i=0;i<items.length;i++){
+      const item=items[i];
+      if(i>0&&!unlocked[items[i-1].id])break;
+      const met=item.current>=item.target;
+      if(met&&!unlocked[item.id]){
+        unlocked[item.id]=true;
+        if(!silent) notify(`成就達成：${item.title}`);
+      }
+      if(!unlocked[item.id])break;
+    }
+  }
+}
+function selectAchievementCategory(category){
+  achievementCategory=category;
+  requestVisual('achievements');
+}
+function selectAchievement(id){
+  selectedAchievementId=id;
+  requestVisual('achievements');
+}
+function normalizeAchievementSelection(){
+  const all=achievementDefinitions(state),previousByCategory=new Map();
+  const visible=all.filter(item=>{const previous=previousByCategory.get(item.category);previousByCategory.set(item.category,item);return !previous||!!state.achievementUnlocked?.[previous.id];});
+  const filtered=achievementCategory==='all'?visible:visible.filter(item=>item.category===achievementCategory);
+  if(!filtered.some(item=>item.id===selectedAchievementId))selectedAchievementId=filtered[0]?.id||null;
+  return selectedAchievementId;
+}
+function openAchievementArchive(){
+  achievementCategory='all';
+  requestVisual('achievements');
+  requestVisual('dialog.open','achievementDialog');
+  return true;
+}
+// 唯一 Debug 區｜所有 Debug 指令集中於此區
+const DebugSystem = (() => {
+  const help = 'all max · money N|max · gl N|max · lv N|max · ep N|max · day N|max · energy N|max|inf · bean 豆級 N|max · cup 杯型 N|max';
+  function write(message) {
+    DisplayText.setText($('consoleOutput'), message);
+  }
+  function setLevel(value) {
+    const maxLevel = levelFor(INPUT_LIMITS.ep);
+    if (!Number.isSafeInteger(value) || value < 0 || value > maxLevel) {
+      write(`LV 數值無效，請輸入 0～${maxLevel} 的整數。`);
+      return false;
+    }
+    const previousLevel = state.level;
+    state.ep = threshold(value);
+    updateLevel(previousLevel, false);
+    write(`LV 已直接調整為 ${value}；EP 已同步調整為該等級下限 ${moneyText(state.ep)}。`);
+    requestVisual('game');
+    return true;
+  }
+  function execute(command) {
+    const parts = String(command ?? '').trim().split(/\s+/).filter(Boolean);
+    const [action, key, rawValue, ...extra] = parts;
+    if (action === 'help') { write(help); return; }
+    if (action === 'all' && key === 'max' && parts.length === 2) {
+      const oldLevel = state.level;
+      state.money = INPUT_LIMITS.money;
+      state.gl = INPUT_LIMITS.money;
+      state.ep = INPUT_LIMITS.ep;
+      updateLevel(oldLevel);
+      state.energyInfinite = true;
+      state.energy = state.maxEnergy;
+      BEANS.forEach(grade => state.beans[grade] = INPUT_LIMITS.bean);
+      Object.keys(state.cups).forEach(size => state.cups[size] = INPUT_LIMITS.cup);
+      Object.keys(state.milkStock).forEach(type => state.milkStock[type] = INPUT_LIMITS.stock);
+      state.indoorCups = INPUT_LIMITS.count;
+      state.seats = INPUT_LIMITS.count;
+      state.expansionCount = Math.max(1, Number(state.expansionCount)||0);
+      state.serviceFee = 0;
+      state.mealLimit = 5;
+      state.customers.filter(customer=>customer.channel==='indoor').forEach(customer => {
+        if (customer.status === 'eating') {
+          customer.mealDurationFrames = 50;
+          customer.mealStartedFrame = TimeSystem.getGameFrame();
+        }
+      });
+      state.longRep = INPUT_LIMITS.money;
+      state.shortRep = INPUT_LIMITS.money;
+      state.income = INPUT_LIMITS.money;
+      checkAchievementUnlocks();
+      state.spend = 0;
+      state.loanBalance = 0;
+      state.loanRate = 1.5;
+      state.loanDue = INPUT_LIMITS.day;
+      write('All Max 已執行：有益資源與庫存已補滿；活力設為無限；風評與營運成果提升；用餐時間及支出降至有利值。日期、未實裝系統與未定規則未被擅自更動。');
+      requestVisual('game');
+      requestVisual('input.reset',{values:{serviceFee:'0',mealLimit:'5',smallPrice:'35'}});
+      return;
+    }
+    const validShape = extra.length === 0 && (
+      ['money','gl','lv','ep','day','energy'].includes(action) ? parts.length === 2 :
+      ['bean','cup'].includes(action) ? parts.length === 3 : false
+    );
+    if (!validShape) { write(`指令格式錯誤。${help}`); return; }
+    const raw = ['bean','cup'].includes(action) ? rawValue : key;
+    if (action === 'lv') {
+      const maxLevel = levelFor(INPUT_LIMITS.ep);
+      const value = raw === 'max' ? maxLevel : Number(raw);
+      setLevel(value);
+      return;
+    }
+    let limit;
+    if (action === 'money' || action === 'gl') limit = INPUT_LIMITS.money;
+    else if (action === 'ep') limit = INPUT_LIMITS.ep;
+    else if (action === 'day') limit = INPUT_LIMITS.day;
+    else if (action === 'energy') limit = state.maxEnergy;
+    else if (action === 'bean') {
+      const id=beanId(key);
+      if (!id) { write('豆級無效，請輸入 BEAN-0 至 BEAN-13（亦接受等級文字）。'); return; }
+      limit = INPUT_LIMITS.bean;
+    } else if (action === 'cup') {
+      const id=cupId(key);
+      if (!id) { write('杯型 ID 無效，請輸入 CUP-0、CUP-1、CUP-2 或 CUP-3。'); return; }
+      limit = INPUT_LIMITS.cup;
+    }
+    const isInf = action === 'energy' && raw === 'inf';
+    const isMax = raw === 'max';
+    const number = isMax ? limit : Number(raw);
+    if (!isInf && (raw === undefined || raw === '' || !Number.isFinite(number) || number < 0 || number > limit)) {
+      write(`數值無效或超出安全範圍（0～${moneyText(limit)}）。輸入 help 查看指令。`);
+      return;
+    }
+    if (['day','cup'].includes(action) && !Number.isSafeInteger(number)) {
+      write(action === 'day' ? '營業日必須是整數。' : '杯數必須是整數。');
+      return;
+    }
+    if (action === 'money') { state.money = number; checkAchievementUnlocks(); }
+    else if (action === 'gl') state.gl = number;
+    else if (action === 'ep') { const old = state.level; state.ep = number; updateLevel(old); }
+    else if (action === 'day') { state.day = number; rollOrdinaryWeather(); eventId=0; state.discount = 1; state.d1Choice = null; activateDayEvent(); }
+    else if (action === 'energy') {
+      state.energyInfinite = isInf;
+      if (!isInf) state.energy = number;
+    }
+    else if (action === 'bean') state.beans[beanId(key)] = number;
+    else if (action === 'cup') state.cups[cupId(key)] = number;
+    write(isInf ? '已啟用無限活力：製作不消耗活力，換日也會持續生效。輸入 energy N 或 energy max 可關閉。' :
+      isMax ? `已設為安全上限：${moneyText(number)}。` : '指令已執行。');
+    requestVisual('game');
+  }
+  return Object.freeze({execute, help});
+})();
+// 唯一操作與導覽區｜所有使用者操作與事件綁定
+function openFeature(kind){
+  requestVisual('dialog.open','featureDialog');
+  if(kind==='production')requestVisual('feature.show','productionTakeoutView','製作區');
+  else if(kind==='power')requestVisual('feature.show','powerView','電力區');
+}
+function enterGameScreen(){
+  currentScreen='L1';
+  if(!gameHasStarted){
+    gameHasStarted=true;
+    activateDayEvent();
+    openingEvent();
+  }
+  requestVisual('screen','L1');
+}
+function returnToMainMenu(){
+  currentScreen='L0';
+  requestVisual('screen','L0');
+}
+function bindGameEvents() {
+  const toggleConsole = () => requestVisual('console.toggle');
+  $('toggleConsole').addEventListener('click', toggleConsole);
+  document.addEventListener('keydown', event => {
+    if (event.key === '~' || event.key === '`') {
+      event.preventDefault();
+      toggleConsole();
+    }
+  });
+  $('consoleInput').addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      DebugSystem.execute(event.target.value);
+      requestVisual('input.reset',{target:event.target,value:''});
+    }
+  });
+  $('openGachaMenu').onclick=()=>{requestVisual('beanGacha.refresh');requestVisual('dialog.open','gachaMenuDialog');};
+  $('openMealGacha').onclick=()=>{requestVisual('beanGacha.refresh');requestVisual('dialog.close','gachaMenuDialog');requestVisual('dialog.open','mealIngredientGachaDialog');requestVisual('mealGacha.refresh');};
+  $('mealDrawOne').onclick=()=>window.LMcafeAPI['07']['抽獎執行/執行抽獎']('ingredient',1);
+  $('skipMealScan').onclick=()=>window.LMcafeGachaSystem.finishMealDraw();
+  $('mealIngredientGachaDialog').addEventListener('close',()=>window.LMcafeGachaSystem.cancelMealDraw());
+  $('openBeanGacha').onclick=()=>{requestVisual('beanGacha.refresh');requestVisual('dialog.close','gachaMenuDialog');requestVisual('dialog.open','beanGachaDialog');};
+  $('beanDrawOne').onclick=()=>window.LMcafeAPI['07']['抽獎執行/執行抽獎']('bean',1);
+  $('beanDrawTen').onclick=()=>window.LMcafeAPI['07']['抽獎執行/執行抽獎']('bean',10);
+  $('skipBeanScan').onclick=()=>requestVisual('beanScan.finish');
+  $('beanDrawResultDialog').addEventListener('close',()=>window.LMcafeGachaSystem.closeBeanResults());
+  document.addEventListener('pointerdown',()=>window.LMcafeAudioSystem?.activate(),{capture:true,passive:true});
+  document.addEventListener('keydown',()=>window.LMcafeAudioSystem?.activate(),{capture:true});
+  $('musicVolume')?.addEventListener('input',event=>window.LMcafeAudioSystem?.setMusicVolume(event.target.value));
+  $('sfxVolume')?.addEventListener('input',event=>window.LMcafeAudioSystem?.setSfxVolume(event.target.value));
+  $('audioMute')?.addEventListener('click',()=>window.LMcafeAudioSystem?.toggleMute());
+  function navigateInterface(action,page){
+    const close=id=>requestVisual('dialog.close',id);
+    if(action==='home'){
+      close(page);
+      if(page==='beanDrawResultDialog'){
+        close('beanGachaDialog');
+        close('gachaMenuDialog');
+      }
+      if(currentScreen==='L0')enterGameScreen();
+      return;
+    }
+    if(page==='soundDialog'){
+      close(page);
+      if(soundDialogOrigin==='L0')returnToMainMenu();
+      return;
+    }
+    if(page==='featureDialog'){
+      if(requestVisual('feature.viewVisible','customProductionView')){
+        requestVisual('feature.show','productionTakeoutView','製作區');
+        return;
+      }
+      if(requestVisual('feature.viewVisible','controlComputerView')){
+        if(requestVisual('feature.viewVisible','computerPartDetailView')){
+          requestVisual('controlComputer');
+          return;
+        }
+        if(requestVisual('feature.viewVisible','computerBoardView')){
+          requestVisual('feature.show','smartControlView','店面智控');
+          return;
+        }
+      }
+      if(requestVisual('feature.viewVisible','smartControlView')){
+        requestVisual('feature.show','powerView','電力區');
+        return;
+      }
+      close(page);
+      return;
+    }
+    if(page==='shopDialog'){
+      if(requestVisual('feature.viewVisible','shopProductView'))requestVisual('shop.view','back');
+      else close(page);
+      return;
+    }
+    if(page==='beanGachaDialog'||page==='mealIngredientGachaDialog'){
+      close(page);
+      if(action==='back')requestVisual('dialog.open','gachaMenuDialog');
+      return;
+    }
+    if(page==='beanDrawResultDialog'){
+      close(page);
+      return;
+    }
+    close(page);
+  }
+  document.addEventListener('click', event => {
+    const target=event.target instanceof Element?event.target:null;
+    if(!target)return;
+    const dialog=target.closest('dialog');
+    if(dialog===target&&['achievementDialog','featureDialog','shopDialog','inventoryDialog'].includes(dialog.id)){
+      requestVisual('dialog.close',dialog);
+      return;
+    }
+    const button=target.closest('button');
+    if(!button)return;
+    if(button.disabled)return;
+    window.LMcafeAudioSystem?.playButton(button);
+    if(button.id==='startGame')return;
+    const navAction=button.dataset.interfaceClose!==undefined?'close':button.dataset.interfaceBack!==undefined?'back':button.dataset.interfaceHome!==undefined?'home':null;
+    if(navAction){navigateInterface(navAction,button.dataset.interfaceClose??button.dataset.interfaceBack??button.dataset.interfaceHome);return;}
+    requestVisual('button.feedback',button);
+    if(button.id==='applyLoanButton'){
+      applyLoan(Number($('loanAmountInput')?.value));
+      return;
+    }
+    if(button.dataset.eventOption!==undefined){chooseEventOption(Number(button.dataset.eventOption));return;}
+    if(button.dataset.specialIngredient){toggleSpecialCustomerIngredient(button.dataset.specialIngredient);return;}
+    if(button.id==='customProductionMake'){makeSpecialCustomerOrder();return;}
+    if(button.dataset.specialCustomerAction){openSpecialCustomerProduction(Number(button.dataset.specialCustomerAction));return;}
+    if(button.dataset.customerAction){
+      makeCustomerCoffee(Number(button.dataset.customerAction));
+      return;
+    }
+    if(button.dataset.achievementId){selectAchievement(button.dataset.achievementId);return;}
+    if(button.dataset.achievementCategory){selectAchievementCategory(button.dataset.achievementCategory);return;}
+    if(button.dataset.prodTab){requestVisual('feature.tab',button.dataset.prodTab);return;}
+    if(button.dataset.shopCategory){requestVisual('shop.category',button.dataset.shopCategory);return;}
+    if(button.dataset.bean){selectBean(button.dataset.bean);return;}
+    if(button.dataset.computerSlot){handleComputerSlot(button.dataset.computerSlot);return;}
+    if(button.dataset.shopAction){
+      const key=button.dataset.shopActionKey;
+      if(['bean','cup','milk'].includes(button.dataset.shopAction))buyStock(button.dataset.shopAction,key);
+      else if(button.dataset.shopAction==='decor')notify('裝潢功能目前尚未開放。');
+      else if(button.dataset.shopAction==='robot')buyRobot();
+    }
+  },true);
+  $('openAchievements').addEventListener('click', openAchievementArchive);
+  $('closeAchievements').addEventListener('click', () => requestVisual('dialog.close', 'achievementDialog'));
+  $('chooseHalfDiscount').addEventListener('click', () => chooseOpeningDiscount('half', 0.5, '選擇開幕五折。'));
+  $('chooseEightyDiscount').addEventListener('click', () => chooseOpeningDiscount('eighty', 0.8, '選擇開幕八折。'));
+  $('chooseNoDiscount').addEventListener('click', () => chooseOpeningDiscount('none', 1, '選擇開幕不打折。'));
+  $('openingDiscountDialog').addEventListener('cancel', event => {
+    if (state.day===1&&state.d1Choice===null) event.preventDefault();
+  });
+  $('openProduction').onclick = () => openFeature('production');
+  $('openPower').onclick = () => openFeature('power');
+  $('openSmartControlFromPower').onclick = () => requestVisual('feature.show','smartControlView','店面智控');
+  $('openControlComputer').onclick = () => requestVisual('feature.show','controlComputerView','智控電腦');
+  $('openNotices').onclick = () => { requestVisual('dialog.open', 'featureDialog'); requestVisual('feature.show','noticeView','通知與記錄'); };
+  $('featureDialog').addEventListener('cancel',()=>{
+    if(requestVisual('feature.smartControlVisible'))window.LMcafeAudioSystem?.play('S03');
+  });
+  $('featureDialog').addEventListener('close',()=>requestVisual('feature.hide'));
+  $('openShop').onclick = () => { requestVisual('shop.view','home'); requestVisual('dialog.open', 'shopDialog'); };
+  $('openInventory').onclick = () => { requestVisual('game'); requestVisual('dialog.open', 'inventoryDialog'); };
+  $('shopDialog').addEventListener('close', () => requestVisual('shop.view','home'));
+  $('milkType').addEventListener('change',event=>selectMilk(event.target.value));
+  $('nextDay').onclick = advanceDay;
+  $('setPrice').onclick = () => notify('價格調整功能目前尚未開放。');
+  $('expandShop').onclick = expandShop;
+  $('buyIndoorCups').onclick = () => buyStock('indoorCup');
+  $('setServiceFee').onclick = () => setServiceFee($('serviceFee').value);
+  $('setMealLimit').onclick = () => setMealLimit($('mealLimit').value);
+  document.addEventListener('input', event => {
+    if(event.target.id==='loanAmountInput') requestVisual('input.touched',event.target);
+    else if(event.target.id==='loanRateInput') setLoanRate(event.target.value);
+  });
+  $('openSettlement').onclick = () => requestVisual('dialog.open','settlementDialog');
+  $('openLoanInfo').onclick = () => requestVisual('dialog.open','loanDialog');
+  $('openSave').onclick = () => notify('存檔功能目前尚未開放。');
+  $('openSound').onclick = () => {
+    soundDialogOrigin=currentScreen;
+    requestVisual('dialog.open','soundDialog');
+  };
+  $('startGame').onclick = enterGameScreen;
+  $('returnL0').onclick = returnToMainMenu;
+  $('togglePause').onclick = () => setTimeStop(!timestop);
+}
+// 唯一貸款區
+function loanCreditLimit(sourceState=state){return 10000*Math.pow(2,Math.max(0,Number(sourceState.level)||0));}
+function setLoanRate(value){
+  state.loanRate=Math.max(1.5,Math.min(12.5,Number(value)||1.5));
+  requestVisual('loan');
+}
+function applyLoan(amount){
+  const available=Math.max(0,loanCreditLimit()-(Number(state.loanBalance)||0));
+  if(!Number.isFinite(amount)||!Number.isInteger(amount)||amount<1)return notify('請輸入正確的貸款金額。');
+  if(amount>available)return notify(`申請金額超過可貸額度，目前最多可申請 ${moneyText(available,' LT')}。`);
+  state.loanBalance+=amount;
+  state.money+=amount;
+  checkAchievementUnlocks();
+  record(`申請貸款 ${moneyText(amount,' LT')}；目前未償債務 ${moneyText(state.loanBalance,' LT')}。`);
+  notify(`貸款申請成功，取得 ${moneyText(amount,' LT')}。`);
+  requestVisual('input.reset',{target:'loanAmountInput',value:'',touched:'1'});
+  requestVisual('game');
+  return true;
+}
+function getLoanDisplayData(sourceState=visualState){
+  const max=loanCreditLimit(sourceState),balance=Math.max(0,Number(sourceState.loanBalance)||0),available=Math.max(0,max-balance);
+  const rate=Math.max(1.5,Math.min(12.5,Number(sourceState.loanRate)||1.5));
+  let estimate='尚無貸款',estimateHint='申請貸款後會顯示下一期預估收取金額。';
+  if(balance>0){const withInterest=balance+integerize(balance*.05 + Number.EPSILON),payment=Math.min(withInterest,Math.max(1,integerize(withInterest*rate/100 + Number.EPSILON)));estimate=moneyText(payment,' LT');estimateHint=`以目前債務計算：計息後 ${moneyText(withInterest,' LT')}，本期比例 ${rate.toFixed(1)}%。`;}
+  return {max,balance,available,hint:available>0?`目前 LV${sourceState.level} 可再申請 ${moneyText(available,' LT')}。`:'目前已用滿此等級可貸額度。',canApply:available>=1,rate,estimate,estimateHint};
+}
+// 唯一視覺區｜Visual 5.0 唯一渲染核心
+let visualState = null;
+function getVisualEnvironment(){
+  const width=Math.max(0,Number(window.innerWidth)||0),height=Math.max(0,Number(window.innerHeight)||0);
+  return Object.freeze({width,height,ratio:height?width/height:0,devicePixelRatio:Number(window.devicePixelRatio)||1,isMobile:width<=620,isTablet:width>620&&width<=980});
+}
+function getVisualStyles(){
+  const css=getComputedStyle(document.documentElement);
+  return Object.freeze({background:css.getPropertyValue('--v5-paper').trim(),surface:css.getPropertyValue('--v5-paper-light').trim(),text:css.getPropertyValue('--v5-ink').trim(),muted:css.getPropertyValue('--v5-muted').trim(),accent:css.getPropertyValue('--v5-gold').trim(),line:css.getPropertyValue('--v5-line').trim()});
+}
+let visualDispatchDepth = 0;
+function drawBeanGacha(model){
+  const data=model&&typeof model==='object'?model:{};
+  DisplayText.setText($('gachaMoney'), moneyText(data.money||0));
+  DisplayText.setText($('gachaGL'), moneyText(data.gl||0));
+  const displayPool=Array.isArray(data.displayPool)?data.displayPool:[];
+  DisplayText.setText($('beanGachaPoolInfo'), displayPool.length
+    ? `目前 LV${data.level} 抽取池：${displayPool.map(x=>`${x.grade}（${(x.rate*100).toFixed(2)}%）`).join('、')}。每抽獲得 1 kg。`
+    : `目前 LV${data.level} 尚未解鎖可抽取的咖啡豆等級。`);
+  $('beanDrawOne').disabled=!!data.drawOneDisabled;
+  $('beanDrawTen').disabled=!!data.drawTenDisabled;
+}
+let beanScanRun = 0;
+let mealScanRun = 0;
+function finishBeanScan(){
+  beanScanRun++;$('beanScanCard')?.classList.remove('scanning');$('beanScanStage').classList.add('hidden');$('skipBeanScan').classList.add('hidden');
+  $('beanDrawResultGrid').classList.remove('hidden');
+}
+async function playScanStep(run,getCurrentRun,card,prepare,reveal){
+  if(!card)return false;
+  prepare?.();
+  card.classList.remove('scanning');void card.offsetWidth;card.classList.add('scanning');
+  await ScheduleSystem.delayReal(950);
+  if(run!==getCurrentRun())return false;
+  reveal?.();
+  await ScheduleSystem.delayReal(450);
+  return run===getCurrentRun();
+}
+async function playBeanScan(results){
+  const run=++beanScanRun,card=$('beanScanCard');
+  DisplayText.setHTML($('beanScanStage').querySelector('.scan-bean-symbol'), COFFEE_BEAN_SVG);
+  for(const item of results){
+    if(run!==beanScanRun)return;
+    const completed=await playScanStep(run,()=>beanScanRun,card,
+      ()=>{DisplayText.setText($('beanScanGrade'),'?');$('beanScanGrade').classList.remove('hidden');},
+      ()=>{DisplayText.setText($('beanScanGrade'),item.grade);}
+    );
+    if(!completed)return;
+  }
+  if(run===beanScanRun)finishBeanScan();
+}
+async function playMealScan(uniqueId,displayName){
+  if(!uniqueId||!displayName)return;
+  const run=++mealScanRun;
+  const completed=await playScanStep(run,()=>mealScanRun,$('mealScanCard'),
+    ()=>{$('mealScanResult').classList.add('hidden');DisplayText.setText($('mealScanResult'),'');DisplayText.setText($('mealScanStatus'),'');},
+    ()=>{DisplayText.setText($('mealScanResult'),displayName);$('mealScanResult').classList.remove('hidden');DisplayText.setText($('mealScanStatus'),'RESULT IDENTIFIED');}
+  );
+  return completed;
+}
+function setProgressWidth(element,percent){
+  if(element)element.style.width=`${Math.max(0,Math.min(100,Number(percent)||0))}%`;
+}
+function createVisualNode(tag,className='',text){
+  const node=document.createElement(tag);
+  if(className)node.className=className;
+  if(text!==undefined)DisplayText.setText(node,text);
+  return node;
+}
+function createCard(className,children=[],tag='div'){
+  const card=createVisualNode(tag,className);
+  if(tag==='button')card.type='button';
+  card.append(...children);
+  return card;
+}
+
+function drawNoticeLog(){
+  const host=$('noticeList'); if(!host)return;
+  const entries=Array.isArray(visualState.noticeLog)?visualState.noticeLog:[];
+  host.replaceChildren();
+  if(!entries.length)return;
+  entries.forEach(item=>{
+    const meta=createVisualNode('strong','',`${item.type||'通知'} · D${item.day}`);
+    const body=createVisualNode('p','',item.message);
+    host.append(createCard('notice-item',[meta,body],'article'));
+  });
+}
+function drawCustomerList(channel,hostId){
+  const box=$(hostId);if(!box)return;box.replaceChildren();
+  const indoor=channel==='indoor';
+  const customers=visualState.customers.filter(customer=>customer.channel===channel);
+  if(!customers.length&&!indoor){
+    box.append(createVisualNode('p','muted','目前沒有等待中的外帶顧客。'));return;
+  }
+  for(const customer of customers){
+    const display=visualState.customerDisplay?.[customer.id]||{};
+    const card=createCard('customer-card');
+    const description=createVisualNode('div','customer-description');
+    const heading=createVisualNode('strong','',`${indoor?'內用':''}顧客 #${customer.id}｜${customer.kind==='milk'?'牛奶咖啡':`${visualState.cupLabels[customer.size]||''}咖啡`}`);
+    const status=createVisualNode('div','customer-status');status.dataset.robotCustomerStatus=`${channel}:${customer.id}`;
+    DisplayText.setText(status,display.statusText||customer.robotStatus||'等待製作');
+    description.append(heading,status);card.append(description);
+    if(customer.status==='waiting'||(indoor&&customer.status==='eating')){
+      const label=createVisualNode('div','muted',display.timerText||'');
+      const progress=createVisualNode('div','progress customer-progress');
+      const fill=createVisualNode('div');setProgressWidth(fill,display.progressValue);progress.append(fill);
+      card.append(label,progress);
+      if(customer.status==='waiting'){
+        const button=createVisualNode('button','primary customer-action-button'+(display.actionDisabled?' material-shortage':''),display.actionText||'製作此顧客需求');
+        button.dataset.customerAction=String(customer.id);
+        button.disabled=!!display.actionDisabled;
+        card.append(button);
+      }
+    }
+    box.append(card);
+  }
+}
+function drawCustomProduction(){
+  const customer=visualState?.specialCustomer;
+  const request=$('customProductionRequest'),ingredients=$('customProductionIngredients'),preview=$('customProductionPreview'),make=$('customProductionMake'),result=$('customProductionResult');
+  if(!request||!ingredients||!preview||!make||!result)return false;
+  ingredients.replaceChildren();preview.replaceChildren();
+  if(!customer){DisplayText.setText(request,'目前沒有待製作的特殊顧客需求。');DisplayText.setText(result,'');make.disabled=true;return false;}
+  const names=customer.requiredIngredients.map(id=>visualState.specialIngredientCatalog.find(item=>item.id===id)?.name||'').filter(Boolean);
+  DisplayText.setText(request,'特殊顧客 #'+customer.id+'：'+names.join('＋'));
+  const selected=customer.selectedIngredients||[];
+  visualState.specialIngredientCatalog.forEach(item=>{
+    const button=createVisualNode('button','custom-ingredient-option',item.name);
+    button.type='button';button.dataset.specialIngredient=item.id;button.setAttribute('aria-pressed',String(selected.includes(item.id)));ingredients.append(button);
+  });
+  const cup=createVisualNode('div','custom-cup-section');
+  (selected.length?selected:['springCoffee']).forEach(id=>{
+    const item=visualState.specialIngredientCatalog.find(entry=>entry.id===id);if(!item)return;
+    const layer=createVisualNode('div','custom-cup-layer');layer.style.background=item.color;cup.append(layer);
+  });
+  preview.append(cup);DisplayText.setText(result,'已加入 '+selected.length+' 種原料');make.disabled=false;return true;
+}
+function drawSpecialCustomer(){
+  const area=$('specialCustomerArea'),host=$('specialCustomerCard');
+  if(!area||!host)return;
+  const customer=visualState?.specialCustomer;
+  const productionVisible=['productionTakeoutView','productionIndoorView','productionMaterialsView','customProductionView'].some(id=>!$(id)?.classList.contains('hidden'));
+  area.classList.toggle('hidden',!customer||!productionVisible);
+  host.replaceChildren();
+  if(!customer)return;
+  const card=createCard('customer-card');
+  const heading=createVisualNode('strong','',`特殊顧客 #${customer.id}`);
+  const button=createVisualNode('button','primary customer-action-button',STATIC_DISPLAY_TEXT.T448);
+  button.dataset.specialCustomerAction=String(customer.id);
+  card.append(heading,button);host.append(card);
+}
+function drawEventDialog(id=visualState?.eventId){
+  const event=visualState?.eventDisplayData;
+  if(Number(id)!==Number(event?.id))return false;
+  if(!event)return false;
+  DisplayText.setText($('eventDialogTitle'),event.name);
+  DisplayText.setText($('eventDialogDescription'),'');
+  const host=$('eventDialogOptions');host.replaceChildren();
+  event.options.forEach((option,index)=>{
+    const button=createVisualNode('button','primary',option.label);
+    button.dataset.eventOption=String(index);
+    host.append(button);
+  });
+  VisualSystem.dispatch('dialog.open','eventDialog');
+  return true;
+}
+function drawRobotManagement(){
+  const list=$('robotManagementList');
+  const count=$('robotEmployeeCount');
+  const busy=$('robotBusyCount');
+  const status=$('robotEmployeeStatus');
+  const badge=$('robotUnlockBadge');
+  const robots=Array.isArray(visualState.robotEmployees)?visualState.robotEmployees:[];
+  if(count)DisplayText.setText(count, String(robots.length));
+  if(busy)DisplayText.setText(busy, String(robots.filter(robot=>!!robot.job).length));
+  if(badge)DisplayText.setText(badge, visualState.levelAccess.robot?'已解鎖':'LV20 解鎖');
+  if(status)DisplayText.setText(status, !visualState.levelAccess.robot||!robots.length?'':`目前共有 ${robots.length} 台機器人；待命機器人會自動接取最早且原料足夠的需求。`);
+  if(!list)return;
+  list.replaceChildren();
+  if(!robots.length)return;
+  robots.slice().sort((a,b)=>a.id-b.id).forEach(robot=>{
+    const info=createVisualNode('div');
+    const title=createVisualNode('strong','',`機器人 #${robot.id}`);
+    const detail=createVisualNode('small');
+    detail.dataset.robotJobStatus=String(robot.id);
+    if(!robot.job) DisplayText.setText(detail, '待命中 · 自動尋找顧客');
+    else {
+      DisplayText.setText(detail, robot.displayStatus);
+    }
+    info.append(title,detail);
+    const tag=createVisualNode('span','pill',robot.job?'工作中':'待命');
+    list.append(createCard('device-row',[info,tag]));
+  });
+}
+function drawPowerView(){
+  const machines=visualState.power.machines;
+  const lights=visualState.power.lights;
+  DisplayText.setText($('powerMachineDetail'),`${machines} 台 × 10 W`);
+  DisplayText.setText($('powerMachineWatts'),`${visualState.power.machineWatts} W`);
+  DisplayText.setText($('powerLightDetail'),`${lights} 個 × 40 W`);
+  DisplayText.setText($('powerLightWatts'),`${visualState.power.lightWatts} W`);
+  DisplayText.setText($('powerTotalWatt'),`${visualState.power.totalWatts||0} W`);
+  DisplayText.setText($('powerDailyCost'),`${moneyText(visualState.power.dailyCost||0)} LT`);
+  DisplayText.setText($('powerPeriodCost'),`${moneyText(visualState.power.periodCost||0)} LT`);
+  DisplayText.setText($('powerNextBill'),`D${visualState.power.nextBillDay||60}`);
+}
+function drawFeatureView(id,title){
+ const ids=['productionTakeoutView','productionIndoorView','productionMaterialsView','smartControlView','powerView','controlComputerView','noticeView','customProductionView'];
+ ids.forEach(x=>{
+   const el=$(x); if(!el)return;
+   el.classList.toggle('hidden',x!==id);
+ });
+ DisplayText.setText($('featureTitle'), title);
+ $('featureBack').classList.remove('hidden');
+ $('productionTabs').classList.toggle('hidden',!id.startsWith('production'));
+ document.querySelectorAll('[data-prod-tab]').forEach(b=>b.classList.toggle('active',b.dataset.prodTab===id));
+ if(id==='noticeView')VisualSystem.dispatch('noticeLog');
+ if(id==='powerView')drawPowerView();
+ if(id==='customProductionView')drawCustomProduction();
+ drawSpecialCustomer();
+ const headerNav=document.querySelector('.feature-head .nav-actions');
+ headerNav?.classList.remove('hidden');
+ if(id==='controlComputerView'){ $('computerPartDetailView').classList.add('hidden'); $('computerBoardView').classList.remove('hidden'); VisualSystem.dispatch('controlComputer'); }
+ if(id==='productionMaterialsView'){
+  DisplayText.setText($('materialSelectedBean'), `${visualState.beanGrades[visualState.selectedBean]} 級`);
+  const mt=$('milkType'); if(mt) mt.value=visualState.selectedMilk||'fresh';
+  DisplayText.setText($('materialSelectedMilk'), mt?.selectedOptions?.[0]?.textContent||'鮮乳');
+ }
+}
+function drawGameView() {
+  visualState.mealIngredientKeys.forEach((k,i)=>{const el=$(`mealIng${i}`);if(el)DisplayText.setText(el, visualState.mealIngredients[k]||0);}); if($('mealGachaMoney'))DisplayText.setText($('mealGachaMoney'), moneyText(visualState.money));
+  VisualSystem.dispatch('achievements');
+  const put = (id, value) => { const element=$(id);if(element)DisplayText.setText(element,value); };
+  put('money', moneyText(visualState.money));
+  put('moneyTop', moneyText(visualState.money));
+  put('gl', moneyText(visualState.gl || 0));
+  put('glTop', moneyText(visualState.gl || 0));
+  const beanGachaDialog=$('beanGachaDialog');
+  if(beanGachaDialog?.open)VisualSystem.dispatch('beanGacha.refresh');
+  put('energy', visualState.energyInfinite ? '∞' : visualState.energy);
+  put('maxEnergy', visualState.energyInfinite ? '∞' : visualState.maxEnergy);
+  put('level', visualState.level);
+  const energyPercent = visualState.energyInfinite ? 100 : Math.max(0,Math.min(100,(Number(visualState.energy)||0)/(Number(visualState.maxEnergy)||1)*100));
+  setProgressWidth($('topEnergyBar'),energyPercent);
+  const calendar=visualState.calendar;
+  put('dateText', `第${calendar.year}年・${calendar.season} D${visualState.day}`);
+  const weatherLabel=visualState.weather === '晴天' ? '晴' : visualState.weather === '陰天' ? '陰' : '雨';
+  const eventName=visualState.eventDisplayData?.name;
+  put('weatherText', eventName?`${weatherLabel} • ${eventName}`:weatherLabel);
+  const start = visualState.epThresholdStart;
+  const end = visualState.epThresholdEnd;
+  const epPercent = Math.max(0,Math.min(100,(visualState.ep-start)/(end-start)*100));
+  setProgressWidth($('topEpBar'),epPercent);
+  put('epProgressText', `${moneyText(visualState.ep-start)} / ${moneyText(end-start)} EP`);
+  put('longRep', visualState.longRepGrade);
+  put('shortRep', visualState.shortRep);
+  visualState.beanIds.forEach(grade => {
+    const id = ({"BEAN-6":'Aplus',"BEAN-7":'Sminus',"BEAN-9":'Splus',"BEAN-10":'Rminus',"BEAN-12":'Rplus',"BEAN-13":'SSR'})[grade] || visualState.beanGrades[grade];
+    put(`bean${id}`, moneyText(visualState.beans[grade] || 0));
+  });
+  put('cupSmall', visualState.cups['CUP-0']);
+  put('cupMedium', visualState.cups['CUP-1']);
+  put('cupLarge', visualState.cups['CUP-2']);
+  put('cupExtraLarge', visualState.cups['CUP-3']);
+  put('milkFresh', moneyText(visualState.milkStock.fresh));
+  put('milkCondensed', moneyText(visualState.milkStock.condensed));
+  put('milkPowder', moneyText(visualState.milkStock.powder));
+  put('milkUht', moneyText(visualState.milkStock.uht));
+  put('indoorCups', visualState.indoorCups);
+  put('seats', visualState.seats);
+  VisualSystem.dispatch('shopProducts',visualState.shopDisplayData);
+  VisualSystem.dispatch('robotManagement');
+  drawSpecialCustomer();
+  VisualSystem.dispatch('noticeLog');
+  const indoorCapacity=visualState.indoorCapacity;
+  put('indoorSeatCount', visualState.seats); put('indoorFreeSeats', indoorCapacity.freeSeats);
+  put('indoorCupCount', visualState.indoorCups); put('indoorFreeCups', indoorCapacity.freeCups); put('mealDurationFrames', Number(visualState.mealLimit)||30);
+  put('materialSelectedBean', `${visualState.beanGrades[visualState.selectedBean]} 級`);
+  const selectedMilkLabel = visualState.milkLabels[visualState.selectedMilk] || '鮮乳';
+  put('materialSelectedMilk', selectedMilkLabel);
+  const milkType=$('milkType');if(milkType)milkType.value=visualState.selectedMilk;
+  put('decorLevel', visualState.decor);
+  put('solarCount', visualState.solar);
+  put('loanDue', visualState.loanDue);
+  VisualSystem.dispatch('loan');
+  put('income', moneyText(visualState.income));
+  put('spend', moneyText(visualState.spend));
+  put('net', moneyText(visualState.netIncome));
+  $('pricePanel').classList.toggle('hidden', !visualState.levelAccess.priceAdjustment);
+  $('milkType').disabled = !visualState.levelAccess.milk;
+  document.querySelectorAll('[data-bean]').forEach(button => {
+    const id=beanId(button.dataset.bean); button.classList.toggle('primary', id === visualState.selectedBean);
+    button.classList.toggle('secondary', id !== visualState.selectedBean); button.disabled=!id || !visualState.levelAccess.beans[id];
+  });
+  const expansion=visualState.expansionDetails;
+  const expansionCount=expansion.count;
+  const expandButton=$('expandShop'),expansionRow=expandButton.closest('.row');
+  const expansionTile=expandButton.closest('.expansion-tile');
+  const expansionHeading=expansionRow?.querySelector('strong');
+  const expansionInfo=expansionRow?.querySelector('.muted');
+  if(expansion.maxed){
+    expandButton.disabled=true;
+    DisplayText.setText(expandButton, '已完全擴建');
+    expansionTile?.classList.add('v5-maxed');
+    if(expansionHeading) DisplayText.setText(expansionHeading, '店面已完全擴建');
+    if(expansionInfo) DisplayText.setText(expansionInfo, '已完成全部 7 次擴建。');
+  }else{
+    const expansionPrice=expansion.cost;
+    expandButton.disabled=!visualState.levelAccess.expansion||!visualState.expansionAffordable;
+    DisplayText.setText(expandButton, '擴店');
+    expansionTile?.classList.remove('v5-maxed');
+    if(expansionHeading) DisplayText.setText(expansionHeading, `第${expansionCount+1}次擴店`);
+    if(expansionInfo) DisplayText.setText(expansionInfo, `費用：${moneyText(expansionPrice)} LT；增加 ${expansion.seats} 個座位；室內客人到達速率 ×${expansion.rateFactor.toFixed(1)}`);
+  }
+  $('buyIndoorCups').disabled = !visualState.levelAccess.indoorCups;
+  $('setServiceFee').disabled = !visualState.levelAccess.serviceFee||!visualState.hasExpansion;
+  $('setMealLimit').disabled = !visualState.levelAccess.mealLimit||!(Number(visualState.expansionCount)||0);
+  $('mealLimit').value = visualState.mealLimit ?? 30;
+  if(!$('powerView')?.classList.contains('hidden'))drawPowerView();
+  VisualSystem.dispatch('customers');
+}
+function drawAchievements(){
+  document.querySelectorAll('[data-achievement-category]').forEach(button=>button.classList.toggle('active',button.dataset.achievementCategory===visualState.achievementCategory));
+  const all=visualState.achievementDefinitions,previousByCategory=new Map();
+  const visible=all.filter(item=>{
+    const previous=previousByCategory.get(item.category);
+    previousByCategory.set(item.category,item);
+    return !previous||!!visualState.achievementUnlocked?.[previous.id];
+  });
+  const completed=visible.filter(x=>visualState.achievementUnlocked?.[x.id]).length;
+  const percent=visible.length?completed/visible.length*100:0;
+  if($('achievementCount'))DisplayText.setText($('achievementCount'), `${completed} / ${visible.length}`);
+  if($('achievementPercent'))DisplayText.setText($('achievementPercent'), `${percent.toFixed(1)}%`);  setProgressWidth($('achievementProgressBar'),percent);
+  const filtered=visualState.achievementCategory==='all'?visible:visible.filter(x=>x.category===visualState.achievementCategory);
+  const titles={all:'全部成就',wealth:'LT 財富成就',reputation:'長期風評成就',level:'等級成就'};
+  if($('achievementListTitle'))DisplayText.setText($('achievementListTitle'), titles[visualState.achievementCategory]||'全部成就');
+  if($('achievementListCount'))DisplayText.setText($('achievementListCount'), `${filtered.filter(x=>visualState.achievementUnlocked?.[x.id]).length} / ${filtered.length}`);
+  const host=$('achievementList');if(!host)return;
+  host.replaceChildren();
+  filtered.forEach(item=>{
+    const done=!!visualState.achievementUnlocked?.[item.id];
+    const icon=createVisualNode('span','achievement-icon',item.icon);
+    const copy=createVisualNode('span');copy.append(createVisualNode('strong','',item.title),createVisualNode('small','',item.description));
+    const status=createVisualNode('span','achievement-status',done?'✓ 已完成':'未達成');
+    const card=createCard(`achievement-card${done?' completed':''}${visualState.selectedAchievementId===item.id?' selected':''}`,[icon,copy,status],'button');
+    card.dataset.achievementId=item.id;host.append(card);
+  });
+  const selected=filtered.find(x=>x.id===visualState.selectedAchievementId)||null;
+  const detailHost=$('achievementDetail');
+  if(detailHost){
+    if(!selected){
+      detailHost.replaceChildren(createVisualNode('div','achievement-detail-icon','✧'),createVisualNode('h3','','選擇一項成就'));
+    }else{
+      const done=!!visualState.achievementUnlocked?.[selected.id];
+      const progress=Math.max(0,Math.min(100,selected.current/selected.target*100));
+      const status=createVisualNode('div',`detail-status${done?' completed':''}`,done?'已完成':'未達成');
+      const value=selected.category==='wealth'?`${moneyText(selected.current)} / ${moneyText(selected.target)} LT`:
+        selected.category==='reputation'?`${visualState.longRepGrade} / ${selected.title.split('・')[1]}`:`LV${visualState.level} / LV${selected.target}`;
+      const note=selected.category==='level'?'達到等級時沿用原有升級系統發放 5 GL，不重複發放成就獎勵。':'達成後直接獲得成就，沒有額外獎勵。';
+      const progressBar=createVisualNode('div','progress detail-progress');
+      const progressFill=createVisualNode('div');
+      setProgressWidth(progressFill,progress);progressBar.append(progressFill);
+      detailHost.replaceChildren(
+        createVisualNode('div','achievement-detail-icon',selected.icon),
+        createVisualNode('h3','',selected.title),
+        createVisualNode('p','',selected.description),
+        status,progressBar,
+        createVisualNode('p','',value),
+        createVisualNode('p','',note)
+      );
+    }
+  }
+}
+function drawShopProducts(model) {
+  const host=$('shopProducts');if(!host)return;
+  const data=model&&typeof model==='object'?model:{category:'',rows:[]};
+  if(data.category)host.dataset.category=data.category;
+  host.replaceChildren();
+  if(data.category==='beans'){
+    const list=createVisualNode('div','shop-bean-list');
+    (Array.isArray(data.rows)?data.rows:[]).forEach(item=>{
+      const gradeCard=createBeanGradeCard(item.actionKey);
+      if(!gradeCard)return;
+      const wrapper=createVisualNode('section','shop-bean-item');
+      const info=createVisualNode('div','shop-bean-info');
+      info.append(createVisualNode('strong','',item.price),createVisualNode('span','',item.detail));
+      const button=createVisualNode('button','secondary',item.button);
+      button.disabled=!!item.disabled;
+      if(item.action){button.dataset.shopAction=item.action;if(item.actionKey!==null)button.dataset.shopActionKey=String(item.actionKey);}
+      wrapper.append(gradeCard,info,button);
+      list.append(wrapper);
+    });
+    host.append(list);
+    return;
+  }
+  const list=createVisualNode('div','shop-product-list');
+  (Array.isArray(data.rows)?data.rows:[]).forEach(item=>{
+    const title=createVisualNode('strong','',item.title);
+    const detail=createVisualNode('small','',[item.detail,item.price].filter(Boolean).join(' · '));
+    const info=createVisualNode('div');info.append(title,detail);
+    const button=createVisualNode('button','secondary',item.button);button.disabled=!!item.disabled;
+    if(item.action){button.dataset.shopAction=item.action;if(item.actionKey!==null)button.dataset.shopActionKey=String(item.actionKey);}
+    list.append(createCard('shop-product',[info,button]));
+  });
+  host.append(list);
+}
+function drawLoan(model){
+  const data=model&&typeof model==='object'?model:{};
+  const maxEl=$('loanMaxLimit'),balanceEl=$('loanBalanceValue'),availableEl=$('loanAvailable');
+  if(maxEl)DisplayText.setText(maxEl,moneyText(data.max||0,' LT'));
+  if(balanceEl)DisplayText.setText(balanceEl,moneyText(data.balance||0,' LT'));
+  if(availableEl)DisplayText.setText(availableEl,moneyText(data.available||0,' LT'));
+  const amount=$('loanAmountInput'),hint=$('loanAmountHint'),apply=$('applyLoanButton');
+  if(amount)amount.max=String(data.available||0);
+  if(hint)DisplayText.setText(hint,data.hint||'');
+  if(apply)apply.disabled=!data.canApply;
+  const rateInput=$('loanRateInput'),rateText=$('loanRateValue');
+  if(rateInput)rateInput.value=String(data.rate||1.5);
+  if(rateText)DisplayText.setText(rateText,(data.rate||1.5).toFixed(1));
+  const estimate=$('loanNextPayment'),estimateHint=$('loanNextPaymentHint');
+  if(estimate)DisplayText.setText(estimate,data.estimate||'尚無貸款');
+  if(estimateHint)DisplayText.setText(estimateHint,data.estimateHint||'');
+}
+function drawControlComputer(partId=null){
+  const board=$('computerBoardView');
+  const detail=$('computerPartDetailView');
+  if(partId){
+    const item=visualState.controlComputerDisplayData.find(part=>part.id===partId);
+    const title=$('computerPartTitle');
+    const host=$('computerPartDetail');
+    if(!item||item.installed===false||!item.rows.length||!board||!detail||!title||!host)return false;
+    const rows=item.rows;
+    DisplayText.setText(title,item.part+'｜詳細資訊');
+    host.replaceChildren(...rows.map(([label,value])=>createCard('tile',[createVisualNode('small','',label),createVisualNode('strong','',value)])));
+    board.classList.add('hidden');detail.classList.remove('hidden');
+    document.querySelector('.feature-head .nav-actions')?.classList.remove('hidden');
+    return true;
+  }
+  const slots=document.querySelectorAll('[data-computer-slot]');
+  board?.classList.remove('hidden');detail?.classList.add('hidden');
+  document.querySelector('.feature-head .nav-actions')?.classList.remove('hidden');
+  return slots.length;
+}
+const COFFEE_BEAN_SVG='<svg class="coffee-bean-art" viewBox="0 0 100 100" aria-label="咖啡豆圖案" role="img"><defs><linearGradient id="beanGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".98"/><stop offset="1" stop-color="currentColor" stop-opacity=".48"/></linearGradient></defs><path d="M69 8C88 13 96 34 88 57C80 80 57 96 35 92C13 88 3 68 11 45C19 22 46 3 69 8Z" fill="url(#beanGold)" stroke="currentColor" stroke-width="3"/><path d="M24 79C38 67 46 55 51 42C56 29 63 20 77 15C65 30 65 43 57 57C49 71 39 82 24 79Z" fill="#071321" fill-opacity=".72" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function createBeanGradeCard(id){
+  const grade=visualState?.beanGrades?.[id]||id;
+  if(!grade)return null;
+  const bean=createVisualNode('div','bean-card-bean');
+  DisplayText.setHTML(bean,COFFEE_BEAN_SVG);
+  const name=createVisualNode('div','bean-card-name',grade);
+  const card=createCard('bean-grade-card bean-card',[bean,name]);
+  card.dataset.gradeId=id;
+  card.dataset.grade=grade;
+  return card;
+}
+const VisualSystem = Object.freeze({
+  dispatch(target='game', ...args){
+    visualDispatchDepth++;
+    try{
+      switch(target){
+      case 'noticeSlot.show': {
+        const notice=$('pauseNoticeText');
+        if(!notice)return false;
+        DisplayText.setText(notice,args[0]??'');
+        notice.hidden=false;
+        return true;
+      }
+      case 'noticeSlot.clear': {
+        const notice=$('pauseNoticeText');
+        if(!notice)return false;
+        DisplayText.setText(notice,'');
+        notice.hidden=true;
+        return true;
+      }
+      case 'environment.get': return getVisualEnvironment();
+      case 'styles.get': return getVisualStyles();
+      case 'screen': {
+        const mode=String(args[0]||'L1');
+        document.body.classList.toggle('screen-l0',mode==='L0');
+        return mode;
+      }
+      case 'shop.category': {
+        const category=args[0],names={beans:'咖啡豆',cups:'外帶杯',milk:'牛奶原料',decor:'裝潢',robot:'機器人'};
+        DisplayText.setText($('shopCategoryTitle'),names[category]||'商品');
+        VisualSystem.dispatch('shop.view','products',category);
+        VisualSystem.dispatch('shopProducts');
+        return;
+      }
+      case 'beanScan.clear': beanScanRun++;$('beanScanCard')?.classList.remove('scanning');return true;
+      case 'beanScan.finish': return finishBeanScan();
+      case 'beanScan.play': return playBeanScan(...args);
+      case 'mealScan.clear': mealScanRun++;$('mealScanCard')?.classList.remove('scanning');return true;
+      case 'mealScan.play': return playMealScan(...args);
+      case 'feature.show': return drawFeatureView(...args);
+      case 'feature.viewVisible': { const view=$(String(args[0]||''));return !!view&&!view.classList.contains('hidden'); }
+      case 'feature.tab': {
+        const titles={productionTakeoutView:'製作區',productionIndoorView:'內用',productionMaterialsView:'原料'};
+        return drawFeatureView(args[0],titles[args[0]]||'製作區');
+      }
+      case 'feature.smartControlVisible': return !$('smartControlView').classList.contains('hidden')||!$('powerView').classList.contains('hidden');
+      case 'input.touched': { const input=args[0];if(input)input.dataset.touched='1';return !!input; }
+      case 'selectedMilk': {
+        const label=String(args[0]||'鮮乳');
+        DisplayText.setText($('materialSelectedMilk'),label);
+        DisplayText.setText($('materialSelectionFeedback'),`共用牛奶原料已更新為${label}，後續牛奶咖啡製作將使用此原料。`);
+        return true;
+      }
+      case 'button.feedback': {
+        const button=args[0];if(!button||button.disabled)return false;
+        button.classList.remove('button-feedback');void button.offsetWidth;button.classList.add('button-feedback');
+        ScheduleSystem.cancelReal(button._feedbackTimer);
+        button._feedbackTimer=ScheduleSystem.scheduleReal(()=>button.classList.remove('button-feedback'),320);
+        return true;
+      }
+      case 'game': return drawGameView(...args);
+      case 'noticeLog': return drawNoticeLog(...args);
+      case 'customers': {
+        drawCustomerList('takeout','takeoutCustomers');
+        drawCustomerList('indoor','indoorCustomers');
+        drawSpecialCustomer();
+        return true;
+      }
+      case 'event.show': return drawEventDialog(...args);
+      case 'customProduction': return drawCustomProduction();
+      case 'robotManagement': return drawRobotManagement(...args);
+      case 'robotCountdowns': {
+        document.querySelectorAll('[data-robot-customer-status]').forEach(node=>{
+          const [channel,idText]=node.dataset.robotCustomerStatus.split(':');
+          const customer=visualState.customers.find(item=>item.channel===channel&&String(item.id)===idText);
+          DisplayText.setText(node,customer?.robotStatus||'等待製作');
+        });
+        document.querySelectorAll('[data-robot-job-status]').forEach(node=>{
+          const robot=visualState.robotEmployees.find(item=>String(item.id)===node.dataset.robotJobStatus);
+          DisplayText.setText(node,robot?.displayStatus||'');
+        });
+        return true;
+      }
+      case 'controlComputer': return drawControlComputer(...args);
+      case 'achievements': return drawAchievements(...args);
+      case 'shopProducts': return drawShopProducts(args[0]??visualState.shopDisplayData);
+      case 'loan': return drawLoan(args[0]??visualState.loanDisplayData);
+      case 'dialog.open': {
+        const dialog = typeof args[0] === 'string' ? $(args[0]) : args[0];
+        if (dialog && typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
+        return dialog || null;
+      }
+      case 'dialog.close': {
+        const dialog = typeof args[0] === 'string' ? $(args[0]) : args[0];
+        if (dialog && typeof dialog.close === 'function' && dialog.open) dialog.close();
+        return dialog || null;
+      }
+      case 'shop.view': {
+        const mode=args[0],categoryView=$('shopCategoryView'),productView=$('shopProductView'),products=$('shopProducts');
+        if(mode==='home'||mode==='back'){categoryView.classList.remove('hidden');productView.classList.add('hidden');products.dataset.category='';}
+        else if(mode==='products'){categoryView.classList.add('hidden');productView.classList.remove('hidden');products.dataset.category=String(args[1]||'');}
+        return mode;
+      }
+      case 'feature.hide': {
+        ['productionTakeoutView','productionIndoorView','productionMaterialsView','smartControlView','powerView','controlComputerView','noticeView','customProductionView'].forEach(id=>$(id)?.classList.add('hidden'));
+        $('productionTabs').classList.add('hidden');return true;
+      }
+      case 'console.toggle': {
+        const panel=$('consolePanel');panel.classList.toggle('hidden');
+        if(!panel.classList.contains('hidden'))$('consoleInput').focus();
+        return !panel.classList.contains('hidden');
+      }
+      case 'indoorArrivalState': {
+        const data=args[0]||{};
+        const bar=$('indoorArrivalBar');setProgressWidth(bar,data.progress);
+        const label=$('indoorCountdown');if(label)DisplayText.setText(label,String(data.text??''));
+        return true;
+      }
+      case 'pauseState': {
+        const button=$('togglePause');
+        if(button){
+          button.setAttribute('aria-pressed',args[0]?'true':'false');
+          button.setAttribute('aria-label','切換遊戲暫停狀態');
+        }
+        document.body.classList.toggle('game-paused',!!args[0]);
+        return !!args[0];
+      }
+      case 'beanGacha.refresh': return drawBeanGacha(args[0]??visualState.beanGachaDisplayData);
+      case 'beanDrawResults': {
+        const {pulls,cost,glCost,count,results=[]}=args[0]||{};
+        DisplayText.setText($('beanDrawResultTitle'), pulls===1?'單抽結果':'十連抽加送一抽（共 11 抽）');
+        DisplayText.setText($('beanDrawResultSubtitle'), `消耗 ${moneyText(cost)} LT、${glCost} GL；獲得 ${count} 份。`);
+        const grid=$('beanDrawResultGrid');grid.replaceChildren();grid.className='bean-grade-grid hidden';
+        results.forEach(item=>{if(item.grade){const card=createBeanGradeCard(item.grade);if(card)grid.append(card);}});
+        VisualSystem.dispatch('dialog.open','beanDrawResultDialog');
+        $('beanScanStage').classList.remove('hidden');$('skipBeanScan').classList.remove('hidden');
+        $('beanScanCard').className='bean-grade-card bean-card bean-scan-card is-scanning';
+        DisplayText.setText($('beanScanGrade'),'?');$('beanScanGrade').classList.remove('hidden');
+        DisplayText.setText($('skipBeanScan'),'跳過掃描，查看結果');
+        return results.length;
+      }
+      case 'mealGacha.refresh': { DisplayText.setText($('mealGachaMoney'),moneyText(visualState.money));$('mealDrawOne').disabled=visualState.mealDrawDisabled;return true; }
+      case 'input.reset': {
+        const data=args[0]||{};
+        if(data.target){const input=typeof data.target==='string'?$(data.target):data.target;if(input){input.value=data.value??'';if(data.touched!==undefined)input.dataset.touched=String(data.touched);}}
+        if(data.values)for(const [id,value] of Object.entries(data.values)){const input=$(id);if(input)input.value=value;}
+        return true;
+      }
+      case 'audio.settings': { const data=args[0]||{};const mv=$('musicVolume'),sv=$('sfxVolume'),mt=$('musicVolumeText'),st=$('sfxVolumeText'),mb=$('audioMute');if(mv)mv.value=data.musicValue;if(sv)sv.value=data.sfxValue;if(mt)DisplayText.setText(mt,data.musicText);if(st)DisplayText.setText(st,data.sfxText);if(mb){DisplayText.setText(mb,data.muteText);mb.setAttribute('aria-pressed',String(!!data.muted));}return true; }
+      case 'mealScan': {
+        const data=args[0]||{};
+        if(data.phase==='start'){
+          if(!data.id||!data.displayName)return false;
+          $('mealGachaResult').classList.add('hidden');
+          DisplayText.setText($('mealGachaResult'), `獲得：${data.displayName} ×1 份`);
+          $('mealScanStage').classList.remove('hidden');$('skipMealScan').classList.remove('hidden');$('mealDrawOne').disabled=true;
+          return data.id;
+        }
+        if(data.phase==='finish'){
+          $('mealScanStage').classList.add('hidden');$('skipMealScan').classList.add('hidden');$('mealGachaResult').classList.remove('hidden');$('mealDrawOne').disabled=visualState.mealDrawDisabled;
+          return true;
+        }
+        return false;
+      }
+      default: throw new Error(`Unknown visual target: ${target}`);
+      }
+    }finally{
+      visualDispatchDepth--;
+    }
+  }
+});
+window.LMcafeVisualSystem = VisualSystem;
+// 唯一抽卡區｜抽卡池、機率、條件與執行流程
+function getBeanGachaDisplayData(sourceState=visualState){
+  const pool=window.LMcafeAPI?.['07']?.['抽獎池管理/取得抽獎池']?.(sourceState.level)??[];
+  const getIdName=window.LMcafeAPI?.['02']?.['ID 查詢/查詢 ID 名稱'];
+  const displayPool=pool.map(item=>({grade:getIdName?.(item.id)||BEAN_GRADE[item.id]||'',rate:item.rate})).filter(item=>item.grade);
+  const drawPending=!!sourceState.beanDrawPending;
+  return {money:sourceState.money,gl:sourceState.gl||0,level:sourceState.level,displayPool,unavailable:!displayPool.length,drawOneDisabled:!displayPool.length||sourceState.money<5000||(sourceState.gl||0)<5||drawPending,drawTenDisabled:!displayPool.length||sourceState.money<50000||(sourceState.gl||0)<50||drawPending};
+}
+let mealDrawFinishTask = null;
+const MEAL_INGREDIENT_NAMES = Object.freeze({bread:'吐司',flour:'麵粉',rice:'白米',chicken:'雞肉',egg:'雞蛋',milk:'營業用乳',butter:'奶油',cream:'鮮奶油',yogurt:'優格',lettuce:'生菜',tomato:'番茄',cucumber:'小黃瓜',onion:'洋蔥',potato:'馬鈴薯',fruit:'水果',ketchup:'番茄醬',jam:'果醬',sauce:'醬料',sugar:'糖'});
+const MEAL_INGREDIENT_KEYS = Object.freeze(Object.keys(MEAL_INGREDIENT_NAMES));
+const MEAL_INGREDIENT_CATEGORIES = Object.freeze([
+  Object.freeze(['ING-0','ING-1','ING-2']),
+  Object.freeze(['ING-3']),
+  Object.freeze(['ING-4','ING-5','ING-6','ING-7','ING-8']),
+  Object.freeze(['ING-9','ING-10','ING-11','ING-12','ING-13']),
+  Object.freeze(['ING-14']),
+  Object.freeze(['ING-15','ING-16','ING-17']),
+  Object.freeze(['ING-18'])
+]);
+const GachaSystem = (() => {
+  const BEAN_DRAW_WEIGHT = Object.freeze({"BEAN-7":1,"BEAN-8":1/2,"BEAN-9":1/4,"BEAN-10":1/8,"BEAN-11":1/16,"BEAN-12":1/32,"BEAN-13":1/64});
+  const getBeanPool = (level=state.level) => {
+    const available=Object.entries(BEAN_DRAW_WEIGHT).filter(([id])=>LevelSystem.isUnlocked('bean',id,level));
+    const total=available.reduce((sum,[,weight])=>sum+weight,0);
+    return available.map(([id,weight])=>({id,rate:total?weight/total:0}));
+  };
+  const getMealPool = () => MEAL_INGREDIENT_CATEGORIES.map(category=>category.slice());
+  let lastResults=[];
+  const canDraw = type => type==='ingredient' ? getMealPool().length>0 : getBeanPool().length>0;
+  const canDrawBeans = () => canDraw('bean');
+  const canDrawMeal = () => canDraw('ingredient');
+  const weightedBeanId = () => {
+    const pool=getBeanPool();
+    if(!pool.length)return null;
+    let random=Math.random(),sum=0;
+    for(const item of pool){sum+=item.rate;if(random<=sum)return item.id;}
+    return pool[pool.length-1].id;
+  };
+  const drawBeans = pulls => {
+    if(state.beanDrawPending)return false;
+    const pool=getBeanPool();
+    if(!pool.length)return notify('目前沒有已解鎖的咖啡豆抽取等級。');
+    const normalizedPulls=pulls===1?1:10;
+    const cost=normalizedPulls===1?5000:50000,glCost=normalizedPulls===1?5:50;
+    if(state.money<cost)return notify('LT 不足，無法抽卡。');
+    if((state.gl||0)<glCost)return notify('GL 不足，無法抽卡。');
+    const count=normalizedPulls===1?1:11,results=[];
+    for(let i=0;i<count;i++){
+      const id=weightedBeanId(),grade=window.LMcafeAPI?.['02']?.['ID 查詢/查詢 ID 名稱']?.(id);
+      if(!id||!grade)return false;
+      results.push({id,name:`${grade} 級咖啡豆`,detail:'1 kg',grade});
+    }
+    state.money-=cost;state.spend+=cost;state.gl-=glCost;
+    results.forEach(item=>{state.beans[item.id]=(state.beans[item.id]||0)+1000;});
+    lastResults=results;
+    state.beanDrawPending=true;
+    record(`咖啡豆抽卡：${count} 抽，消耗 ${moneyText(cost)} LT、${glCost} GL。`);
+    requestVisual('game');requestVisual('beanGacha.refresh');
+    requestVisual('beanDrawResults',{pulls:normalizedPulls,cost,glCost,count,results});
+    requestVisual('beanScan.play',results);
+    return results;
+  };
+  const drawMealIngredient = () => {
+    if(state.mealDrawPending)return false;
+    if(state.money<100)return notify('LT 不足，無法抽取簡餐原料。');
+    const category=MEAL_INGREDIENT_CATEGORIES[integerize(Math.random()*MEAL_INGREDIENT_CATEGORIES.length,'floor')];
+    const id=category[integerize(Math.random()*category.length,'floor')],key=window.LMcafeAPI?.['02']?.['ID 查詢/查詢 ID 名稱']?.(id);
+    if(!key)return false;
+    state.money-=100;state.spend+=100;state.mealIngredients[key]=(state.mealIngredients[key]||0)+1;
+    lastResults=[{id,type:'ingredient',name:MEAL_INGREDIENT_NAMES[key],quantity:1}];
+    state.mealDrawPending=true;
+    requestVisual('mealScan',{phase:'start',id,displayName:MEAL_INGREDIENT_NAMES[key]});
+    requestVisual('game');requestVisual('mealScan.play',id,MEAL_INGREDIENT_NAMES[key]);
+    mealDrawFinishTask=ScheduleSystem.scheduleReal(()=>finishMealDraw(),1400);
+    record(`簡餐原料抽卡：獲得${MEAL_INGREDIENT_NAMES[key]} 1 份，消耗 100 LT。`);
+    return id;
+  };
+  const finishMealDraw = () => {
+    if(!state.mealDrawPending)return false;
+    if(mealDrawFinishTask){ScheduleSystem.cancelReal(mealDrawFinishTask);mealDrawFinishTask=null;}
+    state.mealDrawPending=false;
+    requestVisual('mealScan.clear');
+    requestVisual('mealScan',{phase:'finish'});
+    requestVisual('mealGacha.refresh');
+    return true;
+  };
+  const cancelMealDraw = () => {
+    if(mealDrawFinishTask){ScheduleSystem.cancelReal(mealDrawFinishTask);mealDrawFinishTask=null;}
+    state.mealDrawPending=false;
+    requestVisual('mealScan.clear');
+    requestVisual('mealGacha.refresh');
+    return true;
+  };
+  const closeBeanResults = () => {
+    state.beanDrawPending=false;
+    requestVisual('beanScan.clear');
+    requestVisual('beanGacha.refresh');
+    return true;
+  };
+  const draw = (type,pulls=1) => type==='bean' ? drawBeans(pulls) : type==='ingredient' ? drawMealIngredient() : false;
+  const getResults = () => lastResults.map(item=>({...item}));
+  return Object.freeze({getBeanPool,getMealPool,canDraw,canDrawBeans,canDrawMeal,isBeanDrawPending:()=>!!state.beanDrawPending,isMealDrawPending:()=>!!state.mealDrawPending,drawBeans,drawMealIngredient,draw,finishMealDraw,cancelMealDraw,closeBeanResults,getResults});
+})();
+window.LMcafeGachaSystem=GachaSystem;
+// 唯一 ID 管理區
+    function resolveCatalogId(definitions,value,aliases=[]){
+  return definitions.find(item=>item.id===value||aliases.some(key=>item[key]===value))?.id||null;
+}
+    function beanId(value){return resolveCatalogId(BEAN_DEFS,value,['grade']);}
+    function cupId(value){return resolveCatalogId(CUP_DEFS,value,['key','label']);}
+    const idRecords = new Map();
+    const issuedIds = new Set();
+    const generatedIds = new Set();
+    const idCounters = new Map([
+      ["CUP", 4],
+      ["BEAN", 14],
+      ["MILK", 0],
+      ["ING", 19],
+      ["BOT", 0],
+      ["MENU", 3]
+    ]);
+    const ID_PREFIXES = Object.freeze([...idCounters.keys()]);
+    function 驗證ID格式(id) {
+      if (typeof id !== "string") return false;
+      const match = /^(CUP|BEAN|MILK|ING|BOT|MENU)-(0|[1-9]\d*)$/.exec(id);
+      return Boolean(match);
+    }
+    function 產生ID序號(prefix) {
+      if (!ID_PREFIXES.includes(prefix)) {
+        throw new TypeError("不支援的 ID 類別前綴");
+      }
+      let serial = idCounters.get(prefix) ?? 0;
+      let candidate = `${prefix}-${serial}`;
+      while (issuedIds.has(candidate)) {
+        serial += 1;
+        candidate = `${prefix}-${serial}`;
+      }
+      idCounters.set(prefix, serial + 1);
+      issuedIds.add(candidate);
+      generatedIds.add(candidate);
+      return candidate;
+    }
+    function 登記ID(id, name = "") {
+      if (!驗證ID格式(id)) return false;
+      if (issuedIds.has(id) && !generatedIds.has(id)) return false;
+      const prefix = id.slice(0, id.indexOf("-"));
+      const serial = Number(id.slice(id.indexOf("-") + 1));
+      idRecords.set(id, Object.freeze({
+        id,
+        name: typeof name === "string" ? name : String(name ?? ""),
+        prefix,
+        serial
+      }));
+      generatedIds.delete(id);
+      issuedIds.add(id);
+      const next = idCounters.get(prefix) ?? 0;
+      if (serial >= next) idCounters.set(prefix, serial + 1);
+      return true;
+    }
+    function 查詢ID(id) {
+      return idRecords.get(id) ?? null;
+    }
+    function 查詢ID名稱(id) {
+      return idRecords.get(id)?.name ?? null;
+    }
+    function 驗證ID(id) {
+      return 驗證ID格式(id) && idRecords.has(id);
+    }
+    
+    BEAN_DEFS.forEach(item=>登記ID(item.id,item.grade));
+    CUP_DEFS.forEach(item=>登記ID(item.id,item.label));
+    Object.keys(MEAL_INGREDIENT_NAMES).forEach((key,index)=>登記ID(`ING-${index}`,key));
+    Object.entries(MILK_INFO).forEach(([,item])=>登記ID(item.id,item.label));
+    for (let serial = 0; serial <= 2; serial += 1) 登記ID(`MENU-${serial}`);
+    const getCustomerSnapshot = () => state.customers.map(customer=>({...customer}));
+    const getRobotSnapshot = () => state.robotEmployees.map(robot=>({...robot,job:robot.job?{...robot.job}:null}));
+    const getShopData = () => ({beans:BEAN_COST,cups:CUP_COST,milk:MILK_INFO});
+    const getInventory = () => ({beans:{...state.beans},cups:{...state.cups},milk:{...state.milkStock}});
+    const getReputation = () => ({long:state.longRep,short:state.shortRep});
+    const getFinance = () => ({money:state.money,goldLita:state.gl,income:state.income,spend:state.spend,loanBalance:state.loanBalance});
+    const getLoan = () => ({balance:state.loanBalance,rate:state.loanRate,dueDay:state.loanDue,creditLimit:loanCreditLimit()});
+    const getNotices = () => state.noticeLog.map(item=>({...item}));
+    const getWeather = () => ({weather:state.weather,day:state.weatherDay});
+    const getHardware = () => ({devices:{...state.devices},controlComputer:INITIAL_CONTROL_COMPUTER.map(part=>({...part}))});
+    const getElectricity = () => ({dailyUsage:getDailyElectricityUsage(),dailyCost:getDailyElectricityCost(),periodUsage:state.electricityPeriodUsage,periodCost:state.electricityPeriodCost,totalUsage:state.electricityTotalUsage,totalCost:state.electricityTotalCost,nextBillDay:state.utilityDue});
+        const LMcafeAPI = Object.freeze({
+      "01": Object.freeze({
+        "遊戲狀態管理/取得遊戲狀態": window.LMcafeTimeSystem.getState,
+        "Frame 時間管理/取得目前 Frame": window.LMcafeTimeSystem.getGameFrame,
+        "數值計算/整數化": integerize
+      }),
+      "02": Object.freeze({
+        "ID 建立/建立新 ID": 產生ID序號,
+        "ID 登記/登記 ID": 登記ID,
+        "ID 查詢/查詢 ID": 查詢ID,
+        "ID 查詢/查詢 ID 名稱": 查詢ID名稱,
+        "ID 驗證/驗證 ID": 驗證ID
+      }),
+      "03": Object.freeze({
+        "顧客資料管理/取得顧客資料": getCustomerSnapshot
+      }),
+      "04": Object.freeze({
+        "實際時間排程/建立排程": window.LMcafeScheduleSystem.scheduleReal,
+        "實際時間排程/取消排程": window.LMcafeScheduleSystem.cancelReal,
+        "實際時間排程/延遲實際時間": window.LMcafeScheduleSystem.delayReal,
+        "遊戲時間排程/建立排程": window.LMcafeScheduleSystem.scheduleGameFrames,
+        "遊戲時間排程/取消排程": window.LMcafeScheduleSystem.cancelGameSchedule,
+        "遊戲時間排程/檢查待執行排程": window.LMcafeScheduleSystem.hasPendingGameSchedules
+      }),
+      "05": Object.freeze({
+        "製作執行/開始製作": makeCoffee
+      }),
+      "06": Object.freeze({
+        "機器人資料管理/取得機器人資料": getRobotSnapshot
+      }),
+      "07": Object.freeze({
+        "抽獎池管理/取得抽獎池": GachaSystem.getBeanPool,
+        "抽獎執行/檢查抽獎條件": GachaSystem.canDraw,
+        "抽獎執行/執行抽獎": GachaSystem.draw,
+        "抽獎結果/取得抽獎結果": GachaSystem.getResults
+      }),
+      "08": Object.freeze({
+        "商品資料管理/取得商品資料": getShopData,
+        "庫存管理/取得庫存": getInventory,
+        "補貨管理/執行補貨": buyStock
+      }),
+      "09": Object.freeze({
+        "EP 管理/取得 EP": () => state.ep,
+        "LV 管理/取得 LV": () => state.level,
+        "成就管理/取得成就資料": achievementDefinitions
+      }),
+      "10": Object.freeze({
+        "長期風評/取得長期風評": () => state.longRep,
+        "短期風評/取得短期風評": () => state.shortRep,
+        "風評管理/取得總風評資料": getReputation
+      }),
+      "11": Object.freeze({
+        "通知管理/建立通知": notify,
+        "通知管理/取得通知資料": getNotices
+      }),
+      "12": Object.freeze({
+        "12-1 財務統一區/資源管理/取得資源數值": getFinance,
+        "12-1 財務統一區/貸款管理/取得貸款資料": getLoan,
+        "12-2 天氣統一區/取得天氣資料": getWeather,
+        "12-5 硬體統一區/取得硬體資料": getHardware,
+        "12-5 硬體統一區/取得硬體資源狀態": getElectricity,
+        "12-8 除錯統一區/執行已授權除錯操作": DebugSystem.execute
+      }),
+      "13": Object.freeze({
+        "13-1 畫面適配統一區/取得顯示環境": () => requestVisual('environment.get'),
+        "13-2 渲染統一區/更新畫面": () => requestVisual('game'),
+        "13-4 視覺樣式統一區/取得統一樣式": () => requestVisual('styles.get')
+      })
+    });
+    window.LMcafeAPI = LMcafeAPI;
+    state.robotEmployees.forEach(robot=>{if(typeof robot.id==='number'){robot.id=window.LMcafeAPI['02']['ID 建立/建立新 ID']('BOT');window.LMcafeAPI['02']['ID 登記/登記 ID'](robot.id);}});
+requestVisual('screen','L0');
+normalizeBeanCupState(state);
+normalizeBeanUnlockState(state);
+if(BEANS.length!==14 || CUP_IDS.length!==4) throw new Error('Bean/Cup ID registry integrity check failed');
+bindGameEvents();
+rollOrdinaryWeather();
+requestVisual('game');
+scheduleCustomerArrival();
+scheduleIndoorArrival();
+requestVisual('pauseState', timestop);
+TimeSystem.start();
+})();
+// 唯一音效與音樂區
+(function(){
+ const KEY='lmcafe_audio_settings_v2';
+ let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(_error){}
+ let musicVol=Number.isFinite(saved.musicVol)?saved.musicVol:.28;
+ let sfxVol=Number.isFinite(saved.sfxVol)?saved.sfxVol:.45;
+ let muted=saved.muted===undefined?false:!!saved.muted;
+ let ctx=null,musicBus=null,sfxBus=null,loopTimer=null,step=0;
+ const scale=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,246.94,329.63,392,329.63,220,293.66,369.99,293.66];
+ const bass=[130.81,146.83,123.47,110];
+ const SOUND_PARAMETERS=Object.freeze({
+  S01:Object.freeze({waveform:'triangle',startFrequency:220,endFrequency:165,duration:.150}),
+  S02:Object.freeze({waveform:'sine',startFrequency:660,endFrequency:880,duration:.150}),
+  S03:Object.freeze({waveform:'sine',startFrequency:660,endFrequency:440,duration:.300}),
+  S04:Object.freeze({waveform:'sine',startFrequency:587.33,endFrequency:587.33,duration:.120})
+ });
+ const SAMPLE_RATE=44100,BASE_VOLUME=.18,FADE_IN=.005;
+ function persist(){try{localStorage.setItem(KEY,JSON.stringify({musicVol,sfxVol,muted}))}catch(_error){}}
+ function initializeAudio(){
+  if(ctx&&ctx.state!=='closed')return ctx;
+  if(ctx?.state==='closed'){
+   if(loopTimer!==null)window.LMcafeScheduleSystem.cancelReal(loopTimer);
+   loopTimer=null;ctx=null;musicBus=null;sfxBus=null;
+  }
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return null;
+  try{
+   const context=new AudioContextClass({sampleRate:SAMPLE_RATE});
+   ctx=context;
+   musicBus=context.createGain();sfxBus=context.createGain();
+   musicBus.gain.value=muted?0:musicVol;sfxBus.gain.value=muted?0:sfxVol;
+   musicBus.connect(context.destination);sfxBus.connect(context.destination);
+   context.addEventListener('statechange',()=>{
+    if(ctx!==context)return;
+    if(context.state==='running')startMusic();
+    else if(context.state==='closed'){
+     if(loopTimer!==null)window.LMcafeScheduleSystem.cancelReal(loopTimer);
+     loopTimer=null;ctx=null;musicBus=null;sfxBus=null;
+    }
+   });
+   return context;
+  }catch(_error){ctx=null;musicBus=null;sfxBus=null;return null;}
+ }
+ function renderTone(duration,volume,bus,waveform,attackSamples,phaseAt,delay=0){
+  if(!ctx||!bus)return false;
+  const length=Math.max(1,integerize(SAMPLE_RATE*duration,'floor'));
+  const buffer=ctx.createBuffer(1,length,SAMPLE_RATE),samples=buffer.getChannelData(0);
+  const safeAttackSamples=Math.max(1,Number(attackSamples)||1);
+  for(let i=0;i<length;i++){
+   const phase=phaseAt(i,length);
+   const wave=waveform==='triangle'?(2/Math.PI)*Math.asin(Math.sin(phase)):Math.sin(phase);
+   const envelope=Math.min(1,i/safeAttackSamples)*Math.max(0,1-i/length);
+   samples[i]=wave*volume*envelope;
+  }
+  const source=ctx.createBufferSource();source.buffer=buffer;source.connect(bus);source.start(ctx.currentTime+Math.max(0,delay));
+  return true;
+ }
+ function musicStep(){
+  if(!ctx||!musicBus)return;
+  const n=step%scale.length;
+  const fixedPhase=frequency=>(i)=>2*Math.PI*frequency*i/SAMPLE_RATE;
+  renderTone(2.1,.055,musicBus,'sine',Math.max(1,integerize(SAMPLE_RATE*.35,'floor')),fixedPhase(scale[n]));
+  if(n%2===0)renderTone(1.35,.012,musicBus,'triangle',Math.max(1,integerize(SAMPLE_RATE*.18,'floor')),fixedPhase(scale[n]*2),.08);
+  if(n%4===0)renderTone(3.2,.026,musicBus,'sine',Math.max(1,integerize(SAMPLE_RATE*.5,'floor')),fixedPhase(bass[integerize(n/4,'floor')%4]),.12);
+  if(n%4===2)renderTone(1.8,.009,musicBus,'sine',Math.max(1,integerize(SAMPLE_RATE*.4,'floor')),fixedPhase(scale[n]*1.5),.2);
+  step++;
+ }
+ function startMusic(){if(loopTimer!==null||!ctx||ctx.state!=='running')return;musicStep();loopTimer=window.LMcafeScheduleSystem.scheduleReal(musicStep,1450,1450)}
+ async function activate(){
+  const context=initializeAudio();if(!context)return false;
+  try{if(context.state!=='running')await context.resume();}
+  catch(_error){return false;}
+  const running=context.state==='running';
+  if(running)startMusic();
+  return running;
+ }
+ async function play(soundId){
+  const params=SOUND_PARAMETERS[soundId],context=initializeAudio();
+  if(!context||!params||muted||sfxVol<=0)return false;
+  if(context.state!=='running'){try{await context.resume();}catch(_error){return false;}}
+  if(context.state!=='running')return false;
+  startMusic();
+  const phaseAt=(i,length)=>{
+   const progress=i/length;
+   return 2*Math.PI*(params.startFrequency*progress+(params.endFrequency-params.startFrequency)*progress*progress/2)*params.duration;
+  };
+  return renderTone(params.duration,BASE_VOLUME,sfxBus,params.waveform,Math.max(1,SAMPLE_RATE*FADE_IN),phaseAt);
+ }
+ function playButton(button){
+  if(!button||button.disabled)return false;
+  let soundId='S04';
+  if(button.hasAttribute('data-computer-slot'))soundId=button.classList.contains('empty')?'S01':'S02';
+  else if(['openPower','openControlComputer'].includes(button.id))soundId='S02';
+  else if(button.dataset.interfaceBack!==undefined||button.dataset.interfaceHome!==undefined)soundId='S03';
+  return play(soundId);
+ }
+ function setVolume(channel,value){
+  const volume=Math.max(0,Math.min(1,(Number(value)||0)/100));
+  if(channel==='music')musicVol=volume;
+  else if(channel==='sfx')sfxVol=volume;
+  else return false;
+  sync();persist();return true;
+ }
+ const setMusicVolume=value=>setVolume('music',value);
+ const setSfxVolume=value=>setVolume('sfx',value);
+ function toggleMute(){muted=!muted;sync();persist();return muted;}
+ function sync(){
+  window.LMcafeVisualSystem?.dispatch('audio.settings',{musicValue:integerize(musicVol*100,'round'),sfxValue:integerize(sfxVol*100,'round'),musicText:integerize(musicVol*100,'round')+'%',sfxText:integerize(sfxVol*100,'round')+'%',muteText:muted?'解除靜音':'靜音',muted});
+  if(ctx){musicBus.gain.value=muted?0:musicVol;sfxBus.gain.value=muted?0:sfxVol;}
+ }
+ sync();
+ window.LMcafeAudioSystem=Object.freeze({play,playButton,activate,setMusicVolume,setSfxVolume,toggleMute,parameters:SOUND_PARAMETERS,sampleRate:SAMPLE_RATE,baseVolume:BASE_VOLUME});
+})();
+</script>
+</body></html>
