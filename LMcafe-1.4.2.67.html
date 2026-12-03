@@ -859,7 +859,8 @@ function addImportantNotice(kind,message,day=state.day){
  state.noticeLog=state.noticeLog.filter(item=>['beanUnlock','ingredientUnlock','dayEvent'].includes(item.kind));
  const key=`${kind}|${day}|${text}`;
  if(state.noticeLog.some(item=>item.key===key))return false;
- state.noticeLog.unshift({key,kind,type:kind,day,message:text,at:TimeSystem.getRealTime()});
+ const labels={beanUnlock:'咖啡豆解鎖',ingredientUnlock:'原料解鎖',dayEvent:'當日事件'};
+ state.noticeLog.unshift({key,kind,type:labels[kind],day,message:text,at:TimeSystem.getRealTime()});
  if(state.noticeLog.length>100)state.noticeLog.length=100;
  requestVisual('noticeLog');NotificationSlot.enqueue(text);return true;
 }
@@ -929,7 +930,7 @@ function chooseOpeningDiscount(choice, multiplier) {
   if (dialog?.open) requestVisual('dialog.close', dialog);
   requestVisual('game');
   
-  BeanUnlockSystem.announce(['BEAN-0','BEAN-1','BEAN-2']);
+
 }
 function openingEvent() {
   if (state.day !== 1 || state.d1Choice !== null) return;
