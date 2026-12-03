@@ -901,13 +901,11 @@ function makeSpecialCustomerOrder(){
   const selected=[...(customer.selectedIngredients||[])].sort();
   const success=requested.length===selected.length&&requested.every((id,index)=>id===selected[index]);
   if(!success){
-    
     return false;
   }
   const memberId=state.nextCustomerId++;
   state.memberCustomers.push({id:memberId,tier:'bronze'});
   state.specialCustomer=null;
-  
   requestVisual('game');
   requestVisual('customProduction');
   return true;
@@ -922,7 +920,7 @@ function activateDayEvent(){
   if(isNewEvent){addImportantNotice('dayEvent',EVENT_DEFINITIONS[activeId].name);requestVisual('event.show');}
   return true;
 }
-function chooseOpeningDiscount(choice, multiplier, message) {
+function chooseOpeningDiscount(choice, multiplier) {
   if (state.day !== 1 || state.d1Choice !== null) return;
   state.d1Choice = choice;
   state.discount = multiplier;
@@ -1029,7 +1027,7 @@ function updateLevel(previousLevel = state.level, grantLevelRewards = true, sile
     if (grantLevelRewards) {
       const gainedLevels = state.level - previousLevel;
       state.gl = Math.min(INPUT_LIMITS.money, (Number(state.gl)||0) + gainedLevels * 5);
-      if(!silent){}
+      
     }
     if (!silent && newlyUnlockedBeans.length) BeanUnlockSystem.announce(newlyUnlockedBeans);
   }
@@ -1037,32 +1035,32 @@ function updateLevel(previousLevel = state.level, grantLevelRewards = true, sile
 }
 // 唯一商店區
 function buyStock(type,key){
-  let cost,description,apply;
+  let cost,apply;
   if(type==='bean'){
     key=beanId(key);if(!key||!(key in BEAN_COST))return false;
     const unlock=LevelSystem.required('bean',key);
     if(!LevelSystem.isUnlocked('bean',key))return false;
     if(BEAN_GACHA_ONLY.has(key))return false;
-    cost=BEAN_COST[key];description=DisplayText.format('M074',{p0:(BEAN_GRADE[key])});apply=()=>state.beans[key]+=1000;
+    cost=BEAN_COST[key];apply=()=>state.beans[key]+=1000;
   }else if(type==='cup'){
     key=cupId(key);if(!key||!(key in CUP_COST))return false;
     if(!LevelSystem.isUnlocked('cup',key))return false;
-    cost=CUP_COST[key];description=DisplayText.format('M076',{p0:(CUP_LABEL[key])});apply=()=>state.cups[key]+=100;
+    cost=CUP_COST[key];apply=()=>state.cups[key]+=100;
   }else if(type==='milk'){
     if(!LevelSystem.isUnlocked('milk'))return false;
     const item=MILK_INFO[key];if(!item)return false;
-    cost=item.cost;description=`${item.label} ${item.pack}${item.unit}`;apply=()=>state.milkStock[key]+=item.pack;
+    cost=item.cost;apply=()=>state.milkStock[key]+=item.pack;
   }else if(type==='indoorCup'){
     if(!LevelSystem.isUnlocked('indoorCups'))return false;
-    cost=1000;description='';apply=()=>state.indoorCups+=10;
+    cost=1000;apply=()=>state.indoorCups+=10;
   }else return false;
-  return purchase(cost,description,apply,type==='indoorCup'?DisplayText.get('M146'):null,type!=='indoorCup');
+  return purchase(cost,apply);
 }
 function getExpansionDetails(count=state.expansionCount){
   const index=Math.max(0,Math.min(EXPANSION_COSTS.length,integerize(Number(count)||0,'floor')));
   return {count:index,cost:EXPANSION_COSTS[index]??null,seats:index===0?15:20,rate:index===0?1:0.8*Math.pow(0.9,index-1),rateFactor:index===0?0.8:0.9,maxed:index>=EXPANSION_COSTS.length};
 }
-function purchase(cost, description, apply, recordText=null, showNotice=true) {
+function purchase(cost, apply) {
   if (state.money < cost) return false;
   state.money -= cost;
   state.spend += cost;
@@ -1717,9 +1715,9 @@ function bindGameEvents() {
       else if(button.dataset.shopAction==='robot')buyRobot();
     }
   },true);
-  $('chooseHalfDiscount').addEventListener('click', () => chooseOpeningDiscount('half', 0.5, DisplayText.get('M200')));
-  $('chooseEightyDiscount').addEventListener('click', () => chooseOpeningDiscount('eighty', 0.8, DisplayText.get('M201')));
-  $('chooseNoDiscount').addEventListener('click', () => chooseOpeningDiscount('none', 1, DisplayText.get('M202')));
+  $('chooseHalfDiscount').addEventListener('click', () => chooseOpeningDiscount('half', 0.5));
+  $('chooseEightyDiscount').addEventListener('click', () => chooseOpeningDiscount('eighty', 0.8));
+  $('chooseNoDiscount').addEventListener('click', () => chooseOpeningDiscount('none', 1));
   $('openingDiscountDialog').addEventListener('cancel', event => {
     if (state.day===1&&state.d1Choice===null) event.preventDefault();
   });
