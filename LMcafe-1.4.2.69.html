@@ -2284,7 +2284,7 @@ const VisualSystem = Object.freeze({
       case 'gacha.results': {
         const {type,pulls,cost,glCost,results=[]}=args[0]||{};activeGachaType=type==='ingredient'?'ingredient':'bean';
         const title=activeGachaType==='ingredient'?DisplayText.get('T346')+'結果':DisplayText.get('V048');
-        DisplayText.setText($('gachaResultTitle'),title);DisplayText.setText($('gachaResultSubtitle'),DisplayText.format('V064',{cost:DisplayText.formatMoney(cost)})+(activeGachaType==='bean'?` · ${glCost} GL`:''));
+        DisplayText.setText($('gachaResultTitle'),title);DisplayText.setText($('gachaResultSubtitle'),activeGachaType==='bean'?DisplayText.format('M129',{p0:pulls,p1:DisplayText.formatMoney(cost),p2:DisplayText.formatMoney(glCost)}):DisplayText.format('V064',{cost:DisplayText.formatMoney(cost)}));
         const grid=$('gachaResultGrid');grid.replaceChildren();grid.className='gacha-result-grid hidden';results.forEach(item=>grid.append(createGachaCard(activeGachaType,item)));
         $('gachaScanStage').classList.remove('hidden');$('skipGachaScan').classList.remove('hidden');$('gachaScanCard').className='gacha-card gacha-scan-card is-scanning';
         DisplayText.setText($('gachaScanName'),'');DisplayText.setText($('gachaScanDetail'),'');VisualSystem.dispatch('dialog.open','gachaResultDialog');return results.length;
